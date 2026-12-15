@@ -1,9 +1,6 @@
 # Đồ án Thực hành Phương pháp tính và MATLAB
 
-[![MATLAB](https://img.shields.io/badge/MATLAB-R2020b%2B%20%7C%20R2026a-0076A8?logo=mathworks&logoColor=white)](https://github.com/Danhle23/DoAn-PhuongPhapTinh-MATLAB)
-[![Architecture](https://img.shields.io/badge/Architecture-Modular%20OOP%20AppBase-6366F1)](./AppPhuongPhapTinh.m)
-
-Ứng dụng giải các bài toán **Phương pháp tính** kết hợp trực quan hóa đồ thị trên nền tảng **MATLAB App Designer (`matlab.apps.AppBase`)**, phục vụ học phần **Thực hành phương pháp tính - 24DTV_DKD2** tại Khoa Điện tử - Viễn thông, Trường Đại học Khoa học Tự nhiên, ĐHQG-TP.HCM.
+Ứng dụng giải các bài toán **Phương pháp tính** kết hợp trực quan hóa đồ thị trên **MATLAB App Designer (`matlab.apps.AppBase`)**, thực hiện cho học phần **Thực hành phương pháp tính - 24DTV_DKD2** tại Khoa Điện tử - Viễn thông, Trường Đại học Khoa học Tự nhiên, ĐHQG-TP.HCM.
 
 - **Sinh viên thực hiện:** Lê Thanh Danh (MSSV: `24207086`, Lớp: `24DTV_DKD2`)
 - **Giảng viên hướng dẫn:** Huỳnh Quốc Thịnh

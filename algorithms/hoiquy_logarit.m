@@ -1,6 +1,6 @@
 function res = hoiquy_logarit(x, y, x_pred)
 % HOIQUY_LOGARIT Hoi quy ham Logarit dang y = a + b * ln(x)
-% (Bo sung day du theo giao dien mau trang 2: Tuyen tinh, Ham mu, Mu e, Logarit)
+% Dat an phu X = ln(x) va giai binh phuong cuc tieu tuyen tinh (yeu cau x > 0)
 
     x = x(:);
     y = y(:);
