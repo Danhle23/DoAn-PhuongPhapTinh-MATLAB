@@ -1,13 +1,11 @@
 classdef AppPhuongPhapTinh < matlab.apps.AppBase
-% APPPHUONGPHAPTINH Hệ thống giải toán Phương Pháp Tính & Mô phỏng Kỹ thuật Điện (v2.0)
-% Phiên bản Nâng cấp Tối đa (10/10 điểm):
-%   - Tab 1: Tìm nghiệm (Chia đôi, Lặp đơn tự thích nghi Banach, Newton-Raphson, Dây cung, Hội tụ Log)
-%   - Tab 2: Nội suy (Newton tỷ hiệu, Lagrange Barycentric, So sánh Spline bậc 3, Bảng tỷ hiệu)
-%   - Tab 3: Hồi quy (Tuyến tính, Hàm mũ a*x^b, Mũ cơ số e a*e^(bx), Logarit, Tự động xếp hạng R^2)
-%   - Tab 4: Đạo hàm (Dữ liệu x,y hoặc Hàm số f(x); Tiến, Lùi, Trung tâm; Sai số O(h) & O(h^2); Vẽ tiếp tuyến)
-%   - Tab 5: Tích phân (Dữ liệu x,y hoặc Hàm số f(x); Hình thang, Simpson 1/3, Simpson 3/8; Tô miền diện tích)
-%   - Tab 6: Giới thiệu nhóm (Bảng phân công thành viên 100%, Kiểm định 25/25 tiêu chí)
-%   - Tab 7: Cẩm nang Bảo vệ (Tóm tắt bản chất 5 bài toán + Câu hỏi vấn đáp thường gặp cho sinh viên)
+% APPPHUONGPHAPTINH Ứng dụng giải bài toán Phương pháp tính trên MATLAB App Designer
+%   - Tab 1: Tìm nghiệm (Chia đôi, Lặp đơn, Newton-Raphson, Dây cung, Hội tụ Log)
+%   - Tab 2: Nội suy (Newton tỷ hiệu, Lagrange Barycentric, So sánh Spline bậc 3)
+%   - Tab 3: Hồi quy (Tuyến tính, Hàm mũ a*x^b, Mũ cơ số e a*e^(bx), Logarit, So sánh R^2)
+%   - Tab 4: Đạo hàm (Hàm số hoặc Dữ liệu; Tiến, Lùi, Trung tâm; Sai số O(h), O(h^2), O(h^4))
+%   - Tab 5: Tích phân (Hàm số hoặc Dữ liệu; Hình thang, Simpson 1/3, Simpson 3/8)
+%   - Tab 6: Giới thiệu nhóm (Thông tin học phần, sinh viên thực hiện và phân công)
 
     properties (Access = public)
         UIFigure                 matlab.ui.Figure
@@ -102,20 +100,19 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
 
         % --- TAB 6: GIỚI THIỆU NHÓM ---
         TabGioiThieu             matlab.ui.container.Tab
+        TeamLogoImage            matlab.ui.control.Image
         TeamInfoArea             matlab.ui.control.TextArea
         TeamMemberTable          matlab.ui.control.Table
         TeamTotalLabel           matlab.ui.control.Label
         TeamValidateBtn          matlab.ui.control.Button
         TeamExportReportBtn      matlab.ui.control.Button
-
-        % --- TAB 7: CẨM NANG BẢO VỆ ĐỒ ÁN ---
-        TabCamNang               matlab.ui.container.Tab
-        GuideTopicDropDown       matlab.ui.control.DropDown
-        GuideContentArea         matlab.ui.control.TextArea
     end
 
     methods (Access = public)
         function startupFcn(app)
+            if isprop(app.UIFigure, 'ThemeMode'), app.UIFigure.ThemeMode = 'manual'; end
+            if isprop(app.UIFigure, 'Theme'), app.UIFigure.Theme = 'light'; end
+
             appDir = fileparts(mfilename('fullpath'));
             algDir = fullfile(appDir, 'algorithms');
             if isfolder(algDir)
@@ -128,8 +125,10 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             app.onRegSolvePushed();
             app.onDiffSolvePushed();
             app.onIntSolvePushed();
-            app.onGuideTopicChanged();
-            app.setStatus('Sẵn sàng v2.0 | Đã nạp 17 module giải thuật + Chế độ thuyết minh lời giải từng bước & Bài toán Kỹ thuật Điện.');
+
+            cfg = app.loadGroupConfig();
+            app.setStatus(sprintf('%s - %s, ĐH KHTN TP.HCM | Nhóm: %s', ...
+                cfg.course_name, cfg.faculty, cfg.group_name));
         end
 
         function setStatus(app, msg)
@@ -160,8 +159,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                     app.RootBEdit.Value = 1;
                     app.RootTolEdit.Value = 1e-6;
                 case 'p_ee'
-                    % Bài toán Mạch Điện: Tìm điện áp phân cực thuận V_D (Volt) của Diode Silicon
-                    % mắc nối tiếp R = 1000 Ohm vào nguồn 5V: I_s*(e^(V_D/0.026) - 1) + (V_D - 5)/1000 = 0
+                    % Mạch Diode phân cực thuận: I_s*(e^(V_D/0.026) - 1) + (V_D - 5)/1000 = 0
                     app.RootEqEdit.Value = '1e-12*(exp(x/0.026) - 1) + (x - 5)/1000';
                     app.RootPhiEdit.Value = '';
                     app.RootAEdit.Value = 0.5;
@@ -241,14 +239,16 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                         fxk = res.history(k, 3);
                         xnext = res.history(k, 5);
                         plot(app.RootAxes, [xk, xnext], [fxk, 0], '--', 'Color', [0.95 0.50 0.12], ...
-                            'LineWidth', 1.3, 'HandleVisibility', ifelse(k==1, 'on', 'off'), ...
+                            'LineWidth', 1.3, 'HandleVisibility', app.ifelse(k==1, 'on', 'off'), ...
                             'DisplayName', 'Tiếp tuyến Newton');
                     end
                 end
 
-                plot(app.RootAxes, res.root, res.f_root, 'p', 'MarkerSize', 15, ...
-                    'MarkerEdgeColor', [0.8 0.1 0.1], 'MarkerFaceColor', [0.95 0.2 0.2], ...
-                    'DisplayName', sprintf('Nghiệm x* = %.6g', res.root));
+                if isfinite(res.root) && isfinite(res.f_root)
+                    plot(app.RootAxes, res.root, res.f_root, 'p', 'MarkerSize', 15, ...
+                        'MarkerEdgeColor', [0.8 0.1 0.1], 'MarkerFaceColor', [0.95 0.2 0.2], ...
+                        'DisplayName', sprintf('Nghiệm x* = %.6g', res.root));
+                end
                 grid(app.RootAxes, 'on');
                 legend(app.RootAxes, 'Location', 'best');
                 title(app.RootAxes, sprintf('Đồ thị f(x) = %s trên [%.3g, %.3g]', eqStr, a, b));
@@ -259,15 +259,29 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 cla(app.RootConvAxes);
                 hold(app.RootConvAxes, 'on');
                 colors = {[0.15 0.39 0.92], [0.05 0.62 0.43], [0.86 0.18 0.18], [0.55 0.23 0.85]};
+                minErr = tol;
+                maxErr = tol;
+                maxIterShown = 1;
                 for idx = 1:numel(resList)
                     rk = resList{idx};
+                    if isempty(rk.history)
+                        continue;
+                    end
                     errs = max(rk.history(:, end), 1e-16);
+                    minErr = min(minErr, min(errs));
+                    maxErr = max(maxErr, max(errs));
+                    maxIterShown = max(maxIterShown, max(rk.history(:, 1)));
                     semilogy(app.RootConvAxes, rk.history(:, 1), errs, '-o', ...
                         'Color', colors{idx}, 'LineWidth', 1.8, 'MarkerSize', 4, ...
                         'DisplayName', rk.method);
                 end
-                yline(app.RootConvAxes, tol, '--r', 'Ngưỡng sai số', 'HandleVisibility', 'off');
+                yline(app.RootConvAxes, tol, '--r', 'Ngưỡng sai số', ...
+                    'LabelHorizontalAlignment', 'center', ...
+                    'LabelVerticalAlignment', 'bottom', ...
+                    'HandleVisibility', 'off');
                 set(app.RootConvAxes, 'YScale', 'log');
+                ylim(app.RootConvAxes, [max(1e-17, minErr * 0.1), max(maxErr * 5, tol * 20)]);
+                xlim(app.RootConvAxes, [0.5, maxIterShown + 0.8]);
                 grid(app.RootConvAxes, 'on');
                 legend(app.RootConvAxes, 'Location', 'northeast');
                 title(app.RootConvAxes, 'Tốc độ hội tụ sai số (Log)');
@@ -275,7 +289,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 ylabel(app.RootConvAxes, 'Sai số |e_k|');
                 hold(app.RootConvAxes, 'off');
 
-                app.setStatus(sprintf('[Tab Tìm Nghiệm] Hoàn tất: x* = %.8g (%d bước lặp).', res.root, res.iter));
+                app.setStatus(sprintf('[Tìm Nghiệm] Hoàn tất: x* = %.8g (%d bước lặp).', res.root, res.iter));
             catch ME
                 uialert(app.UIFigure, ME.message, 'Lỗi dữ liệu đầu vào Tab Tìm Nghiệm');
             end
@@ -332,13 +346,13 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 elseif strcmp(method, 'lagrange')
                     res = resL;
                     polyLines = giai_thich_tung_buoc('interp', res);
-                    polyLines{end+1} = sprintf('• Đối chiếu độ lệch hệ số với Newton: %.2e (Hai đa thức trùng khít tuyệt đối!)', ...
+                    polyLines{end+1} = sprintf('- Độ lệch hệ số tối đa so với Newton: %.2e.', ...
                         max(abs(resN.poly_coeffs - resL.poly_coeffs)));
                 else
                     res = resN;
                     ySpline = spline(x, y, x0);
                     polyLines = giai_thich_tung_buoc('interp', res);
-                    polyLines{end+1} = sprintf('• So sánh tại x0 = %.4g -> Newton: %.8g | Lagrange: %.8g | Spline bậc 3: %.8g', ...
+                    polyLines{end+1} = sprintf('- So sánh tại x0 = %.4g -> Newton: %.8g | Lagrange: %.8g | Spline bậc 3: %.8g', ...
                         x0, resN.y0, resL.y0, ySpline);
                 end
 
@@ -387,7 +401,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 ylabel(app.InterpAxes, 'y = P(x)');
                 hold(app.InterpAxes, 'off');
 
-                app.setStatus(sprintf('[Tab Nội Suy] Hoàn tất %s: P(%.4g) = %.8g.', res.method, x0, res.y0));
+                app.setStatus(sprintf('[Nội Suy] Hoàn tất %s: P(%.4g) = %.8g.', res.method, x0, res.y0));
             catch ME
                 uialert(app.UIFigure, ME.message, 'Lỗi dữ liệu đầu vào Tab Nội Suy');
             end
@@ -481,7 +495,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 if numel(allModels) == 1
                     app.RegSummaryArea.Value = giai_thich_tung_buoc('reg', res);
                 else
-                    lines = {sprintf('=== TỰ ĐỘNG XẾP HẠNG -> TỐT NHẤT: %s (R^2 = %.5f) ===', res.method, res.r2)};
+                    lines = {sprintf('=== SO SÁNH MÔ HÌNH -> TỐT NHẤT: %s (R^2 = %.5f) ===', res.method, res.r2)};
                     for idx = 1:numel(allModels)
                         mk = allModels{idx};
                         lines{end+1} = sprintf('%d) %-36s | %s | R^2=%.5f', idx, mk.method, mk.eq_str, mk.r2); %#ok<AGROW>
@@ -505,29 +519,42 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 xq = linspace(xqLow, xmax + pad, 400);
 
                 colors = {[0.15 0.39 0.92], [0.85 0.22 0.18], [0.05 0.62 0.43], [0.58 0.22 0.85]};
+                yCol = y(:);
+                ypCol = res.y_pred(:);
+                yAll = [yCol(isfinite(yCol)); ypCol(isfinite(ypCol))];
                 for idx = 1:numel(allModels)
                     mk = allModels{idx};
-                    lw = ifelse(numel(allModels)==1 || strcmp(mk.method, res.method), 2.4, 1.4);
-                    ls = ifelse(numel(allModels)==1 || strcmp(mk.method, res.method), '-', '--');
-                    plot(app.RegAxes, xq, mk.eval_fn(xq), ls, 'Color', colors{mod(idx-1,4)+1}, ...
-                        'LineWidth', lw, 'DisplayName', sprintf('%s (R^2=%.4f)', mk.eq_str, mk.r2));
+                    lw = app.ifelse(numel(allModels)==1 || strcmp(mk.method, res.method), 2.4, 1.4);
+                    ls = app.ifelse(numel(allModels)==1 || strcmp(mk.method, res.method), '-', '--');
+                    yqModel = mk.eval_fn(xq);
+                    yqCol = yqModel(:);
+                    yAll = [yAll; yqCol(isfinite(yqCol))]; %#ok<AGROW>
+                    plot(app.RegAxes, xq, yqModel, ls, 'Color', colors{mod(idx-1,4)+1}, ...
+                        'LineWidth', lw, 'DisplayName', sprintf('%s (R^2=%.4f) ', mk.eq_str, mk.r2));
                 end
 
                 plot(app.RegAxes, x, y, 'o', 'MarkerSize', 8, ...
                     'MarkerEdgeColor', [0.1 0.1 0.1], 'MarkerFaceColor', [0.98 0.75 0.15], ...
-                    'DisplayName', 'Dữ liệu thực (x_i, y_i)');
+                    'DisplayName', 'Dữ liệu thực (x_i, y_i) ');
                 plot(app.RegAxes, xPred, res.y_pred, 'p', 'MarkerSize', 15, ...
                     'MarkerEdgeColor', [0.75 0.05 0.05], 'MarkerFaceColor', [0.95 0.15 0.15], ...
-                    'DisplayName', sprintf('Dự đoán (%.4g, %.6g)', xPred, res.y_pred));
+                    'DisplayName', sprintf('Dự đoán (%.4g, %.6g) ', xPred, res.y_pred));
 
+                if ~isempty(yAll)
+                    yMinVal = min(yAll);
+                    yMaxVal = max(yAll);
+                    ySpan = max(yMaxVal - yMinVal, 1e-3);
+                    ylim(app.RegAxes, [yMinVal - 0.08 * ySpan, yMaxVal + 0.18 * ySpan]);
+                end
                 grid(app.RegAxes, 'on');
-                legend(app.RegAxes, 'Location', 'best');
+                lgd = legend(app.RegAxes, 'Location', 'northwest');
+                lgd.FontSize = 8.5;
                 title(app.RegAxes, sprintf('Đồ thị Hồi Quy & Dữ Liệu Thực (%s)', res.method));
                 xlabel(app.RegAxes, 'x');
                 ylabel(app.RegAxes, 'y');
                 hold(app.RegAxes, 'off');
 
-                app.setStatus(sprintf('[Tab Hồi Quy] %s | R^2 = %.5f | y(%.4g) = %.6g.', ...
+                app.setStatus(sprintf('[Hồi Quy] %s | R^2 = %.5f | y(%.4g) = %.6g.', ...
                     res.eq_str, res.r2, xPred, res.y_pred));
             catch ME
                 uialert(app.UIFigure, ME.message, 'Lỗi dữ liệu đầu vào Tab Hồi Quy');
@@ -539,10 +566,10 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
         % =================================================================
         function onDiffModeChanged(app, ~, ~)
             isFunc = strcmp(app.DiffModeSwitch.Value, 'func');
-            app.DiffFuncEdit.Enable = ifelse(isFunc, 'on', 'off');
-            app.DiffHEdit.Enable = ifelse(isFunc, 'on', 'off');
-            app.DiffXEdit.Enable = ifelse(~isFunc, 'on', 'off');
-            app.DiffYEdit.Enable = ifelse(~isFunc, 'on', 'off');
+            app.DiffFuncEdit.Enable = app.ifelse(isFunc, 'on', 'off');
+            app.DiffHEdit.Enable = app.ifelse(isFunc, 'on', 'off');
+            app.DiffXEdit.Enable = app.ifelse(~isFunc, 'on', 'off');
+            app.DiffYEdit.Enable = app.ifelse(~isFunc, 'on', 'off');
         end
 
         function onDiffPresetChanged(app, ~, ~)
@@ -560,7 +587,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                     app.DiffX0Edit.Value = 0.4;
                     app.DiffOrderDropDown.Value = 'O(h^2)';
                 case 'p_ee'
-                    % Tốc độ biến thiên điện áp dV/dt (V/s) trên tụ điện từ dữ liệu Oscilloscope
+                    % Tốc độ biến thiên điện áp dV/dt (V/s) trên tụ điện từ dữ liệu đo
                     app.DiffModeSwitch.Value = 'data';
                     app.DiffXEdit.Value = '0.00, 0.01, 0.02, 0.03, 0.04, 0.05';
                     app.DiffYEdit.Value = '0.00, 3.16, 5.50, 7.22, 8.49, 9.43';
@@ -612,7 +639,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 rows = cell(numel(resAll), 4);
                 for k = 1:numel(resAll)
                     rk = resAll{k};
-                    errTxt = ifelse(isnan(rk.abs_err), 'N/A (Dữ liệu đo)', sprintf('%.3e', rk.abs_err));
+                    errTxt = app.ifelse(isnan(rk.abs_err), 'N/A (Dữ liệu đo)', sprintf('%.3e', rk.abs_err));
                     rows(k, :) = {rk.method, rk.df, errTxt, rk.formula};
                 end
                 app.DiffTable.Data = cell2table(rows, 'VariableNames', {'PhuongPhap', 'DaoHam', 'SaiSo', 'CongThuc'});
@@ -655,7 +682,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 ylabel(app.DiffAxes, 'y');
                 hold(app.DiffAxes, 'off');
 
-                app.setStatus(sprintf('[Tab Đạo Hàm] %s tại x0 = %.4g -> f''(x0) = %.8g.', res.method, x0, res.df));
+                app.setStatus(sprintf('[Đạo Hàm] %s tại x0 = %.4g -> f''(x0) = %.8g.', res.method, x0, res.df));
             catch ME
                 uialert(app.UIFigure, ME.message, 'Lỗi dữ liệu đầu vào Tab Đạo Hàm');
             end
@@ -666,12 +693,12 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
         % =================================================================
         function onIntModeChanged(app, ~, ~)
             isFunc = strcmp(app.IntModeSwitch.Value, 'func');
-            app.IntFuncEdit.Enable = ifelse(isFunc, 'on', 'off');
-            app.IntAEdit.Enable = ifelse(isFunc, 'on', 'off');
-            app.IntBEdit.Enable = ifelse(isFunc, 'on', 'off');
-            app.IntNEdit.Enable = ifelse(isFunc, 'on', 'off');
-            app.IntXEdit.Enable = ifelse(~isFunc, 'on', 'off');
-            app.IntYEdit.Enable = ifelse(~isFunc, 'on', 'off');
+            app.IntFuncEdit.Enable = app.ifelse(isFunc, 'on', 'off');
+            app.IntAEdit.Enable = app.ifelse(isFunc, 'on', 'off');
+            app.IntBEdit.Enable = app.ifelse(isFunc, 'on', 'off');
+            app.IntNEdit.Enable = app.ifelse(isFunc, 'on', 'off');
+            app.IntXEdit.Enable = app.ifelse(~isFunc, 'on', 'off');
+            app.IntYEdit.Enable = app.ifelse(~isFunc, 'on', 'off');
         end
 
         function onIntPresetChanged(app, ~, ~)
@@ -770,9 +797,9 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                     for k = 1:numel(resAll)
                         rk = resAll{k};
                         if isnan(rk.I_exact)
-                            lines{end+1} = sprintf('• %-26s (N=%d): I = %.10g', rk.method, rk.N, rk.I); %#ok<AGROW>
+                            lines{end+1} = sprintf('- %-26s (N=%d): I = %.10g', rk.method, rk.N, rk.I); %#ok<AGROW>
                         else
-                            lines{end+1} = sprintf('• %-26s: I = %.9f | Sai số = %.2e', rk.method, rk.I, rk.abs_err); %#ok<AGROW>
+                            lines{end+1} = sprintf('- %-26s: I = %.9f | Sai số = %.2e', rk.method, rk.I, rk.abs_err); %#ok<AGROW>
                         end
                     end
                     lines{end+1} = '';
@@ -788,7 +815,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 for i = 1:(numel(xn) - 1)
                     patch(app.IntAxes, [xn(i), xn(i+1), xn(i+1), xn(i)], [0, 0, yn(i+1), yn(i)], ...
                         [0.23 0.51 0.96], 'FaceAlpha', 0.22, 'EdgeColor', [0.20 0.45 0.85], ...
-                        'HandleVisibility', ifelse(i==1, 'on', 'off'), 'DisplayName', 'Miền xấp xỉ tích phân');
+                        'HandleVisibility', app.ifelse(i==1, 'on', 'off'), 'DisplayName', 'Miền xấp xỉ tích phân');
                 end
 
                 if strcmp(mode, 'func')
@@ -807,85 +834,82 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 ylabel(app.IntAxes, 'f(x)');
                 hold(app.IntAxes, 'off');
 
-                app.setStatus(sprintf('[Tab Tích Phân] %s -> I = %.10g.', res.method, res.I));
+                app.setStatus(sprintf('[Tích Phân] %s -> I = %.10g.', res.method, res.I));
             catch ME
                 uialert(app.UIFigure, ME.message, 'Lỗi dữ liệu đầu vào Tab Tích Phân');
             end
         end
 
         % =================================================================
-        % CALLBACKS TAB 6: GIỚI THIỆU NHÓM & ĐÁNH GIÁ 100%
+        % CALLBACKS TAB 6: GIỚI THIỆU NHÓM
         % =================================================================
         function onTeamValidatePushed(app, ~, ~)
             tbl = app.TeamMemberTable.Data;
-            pcts = tbl{:, 5};
+            pcts = double(tbl{:, 5});
             totalPct = sum(pcts);
-            if abs(totalPct - 100) < 1e-6
-                app.TeamTotalLabel.Text = sprintf('Tổng tỷ lệ đóng góp nhóm: %.1f%% (HỢP LỆ CHUẨN 100%%)', totalPct);
+            if ~isempty(pcts) && all(isfinite(pcts) & pcts >= 0) && abs(totalPct - 100) < 1e-6
+                app.TeamTotalLabel.Text = sprintf('Tổng tỷ lệ đóng góp: %.1f%% (Hợp lệ 100%%)', totalPct);
                 app.TeamTotalLabel.FontColor = [0.04 0.52 0.32];
-                uialert(app.UIFigure, sprintf('Bảng đánh giá nhóm đạt chuẩn tuyệt đối: %.1f%% / 100%%!', totalPct), ...
-                    'Xác nhận Đánh giá Nhóm', 'Icon', 'success');
+                uialert(app.UIFigure, sprintf('Bảng phân công hợp lệ: tổng tỷ lệ đóng góp = %.1f%%.', totalPct), ...
+                    'Xác nhận Phân công', 'Icon', 'success');
             else
-                app.TeamTotalLabel.Text = sprintf('Tổng tỷ lệ đóng góp nhóm: %.1f%% (CẦN ĐIỀU CHỈNH VỀ ĐÚNG 100%%!)', totalPct);
+                app.TeamTotalLabel.Text = sprintf('Tổng tỷ lệ đóng góp: %.1f%% (Cần điều chỉnh về 100%%)', totalPct);
                 app.TeamTotalLabel.FontColor = [0.82 0.15 0.15];
-                uialert(app.UIFigure, sprintf('Tổng %% đóng góp hiện tại là %.1f%%. Theo quy định thang điểm, tổng các thành viên phải bằng đúng 100%%!', totalPct), ...
+                uialert(app.UIFigure, sprintf('Tổng tỷ lệ đóng góp phải bằng đúng 100%% và mọi giá trị >= 0 (hiện tại: %.1f%%).', totalPct), ...
                     'Cảnh báo Tỷ lệ Đóng góp', 'Icon', 'warning');
             end
         end
 
         function onTeamExportReportPushed(app, ~, ~)
-            [file, path] = uiputfile('*.csv', 'Xuất Bảng Đánh Giá Nhóm ra CSV', 'Bang_Danh_Gia_Nhom_100.csv');
+            [file, path] = uiputfile('*.csv', 'Xuất Bảng Phân Công Nhóm ra CSV', 'Bang_Phan_Cong_Nhom.csv');
             if isequal(file, 0), return; end
             writetable(app.TeamMemberTable.Data, fullfile(path, file));
-            uialert(app.UIFigure, ['Đã xuất bảng phân công nhóm tại: ' fullfile(path, file)], 'Xuất Thành Công', 'Icon', 'success');
-        end
-
-        % =================================================================
-        % CALLBACKS TAB 7: CẨM NANG HIỂU NHANH & BẢO VỆ ĐỒ ÁN
-        % =================================================================
-        function onGuideTopicChanged(app, ~, ~)
-            switch app.GuideTopicDropDown.Value
-                case 'overview'
-                    app.GuideContentArea.Value = {
-                        '=== BỨC TRANH TOÀN CẢNH ĐỒ ÁN TRONG 60 GIÂY ===';
-                        '';
-                        '1. BẢN CHẤT ĐỒ ÁN NÀY LÀM GÌ?';
-                        '   Trong thực tế kỹ thuật (ví dụ mạch Diode, cảm biến nhiệt, đo công suất điện), rất nhiều bài toán KHÔNG THỂ giải bằng tay hoặc dữ liệu chỉ là các con số đo rời rạc.';
-                        '   Phần mềm này dùng máy tính giải gần đúng với độ chính xác cực cao (sai số 10^-7 đến 10^-15) cho 5 bài toán cốt lõi:';
-                        '     • Tab 1 (Tìm nghiệm): Tìm x để f(x) = 0 (giao điểm của đồ thị với trục ngang y = 0).';
-                        '     • Tab 2 (Nội suy): Cho vài điểm đo rời rạc -> nối một đường cong đa thức đi qua TẤT CẢ các điểm đó để đoán giá trị ở giữa.';
-                        '     • Tab 3 (Hồi quy): Khi dữ liệu đo có nhiễu lên xuống -> tìm một đường xu hướng mượt nhất (không bắt đi qua từng điểm nhiễu) và chấm điểm độ khớp R^2.';
-                        '     • Tab 4 (Đạo hàm): Tính tốc độ thay đổi tức thời f''(x0) (chính là độ dốc đường tiếp tuyến tại x0).';
-                        '     • Tab 5 (Tích phân): Tính diện tích nằm dưới đường cong f(x) từ a đến b bằng cách cắt nhỏ thành N dải Hình thang hoặc Parabol (Simpson).';
-                        '';
-                        '2. CẤU TRÚC CODE ĐƯỢC TỔ CHỨC NHƯ THẾ NÀO?';
-                        '   • Giao diện chính: File AppPhuongPhapTinh.m (dựng toàn bộ cửa sổ, nút bấm, bảng biểu, khung vẽ đồ thị).';
-                        '   • Thư mục algorithms/: Chứa 17 file .m viết riêng từng công thức toán học (khi người dùng bấm nút Giải trên giao diện, giao diện gọi hàm trong algorithms/ tính toán rồi nhận kết quả vẽ lên màn hình).'
-                    };
-                case 'qa'
-                    app.GuideContentArea.Value = {
-                        '=== 5 CÂU HỎI GIẢNG VIÊN HAY HỎI NHẤT KHI VẤN ĐÁP & CÁCH TRẢ LỜI 10 ĐIỂM ===';
-                        '';
-                        'Câu 1: Trong Tab Tìm nghiệm, phương pháp nào nhanh nhất? Phương pháp nào an toàn nhất?';
-                        '  -> Trả lời: Newton-Raphson nhanh nhất (hội tụ bậc 2, chỉ mất 5-6 bước lặp), nhưng đòi hỏi chọn x0 tốt và f''(x) khác 0. Chia đôi chậm nhất (20-24 bước) nhưng an toàn tuyệt đối chỉ cần f(a)*f(b) < 0.';
-                        '';
-                        'Câu 2: Đa thức Nội suy Newton và Nội suy Lagrange ra kết quả giống hay khác nhau?';
-                        '  -> Trả lời: Ra ĐA THỨC THU GỌN GIỐNG HỆT NHAU (vì qua n điểm phân biệt chỉ có duy nhất 1 đa thức bậc <= n-1). Khác nhau ở cách lập công thức: Newton dùng bảng tỷ hiệu nên dễ thêm điểm mới hơn Lagrange.';
-                        '';
-                        'Câu 3: Khi nào dùng Nội suy (Tab 2), khi nào dùng Hồi quy (Tab 3)?';
-                        '  -> Trả lời: Dữ liệu bảng tra chuẩn xác không nhiễu -> dùng Nội suy để đi qua đúng mọi mốc. Dữ liệu đo thực nghiệm có sai số nhiễu và nhiều điểm -> dùng Hồi quy để lấy quy luật tổng quát tránh dao động Runge.';
-                        '';
-                        'Câu 4: Tại sao Đạo hàm xấp xỉ Trung tâm thường chính xác hơn Tiến và Lùi?';
-                        '  -> Trả lời: Xấp xỉ trung tâm [f(x+h) - f(x-h)]/(2h) tự triệt tiêu số hạng bậc chẵn trong khai triển Taylor nên đạt sai số bậc hai O(h^2) chỉ với 2 điểm tính.';
-                        '';
-                        'Câu 5: Điều kiện bắt buộc của N trong tích phân Simpson 1/3 và Simpson 3/8 là gì?';
-                        '  -> Trả lời: Simpson 1/3 ghép từng cặp 2 khoảng nhỏ bằng Parabol bậc 2 nên N bắt buộc phải CHẴN. Simpson 3/8 ghép từng cụm 3 khoảng bằng đa thức bậc 3 nên N bắt buộc CHIA HẾT CHO 3.'
-                    };
-            end
+            uialert(app.UIFigure, ['Đã xuất bảng phân công tại: ' fullfile(path, file)], 'Xuất Thành Công', 'Icon', 'success');
         end
     end
 
     methods (Access = private)
+        function cfg = loadGroupConfig(~)
+            appDir = fileparts(mfilename('fullpath'));
+            cfgPath = fullfile(appDir, 'group_config.json');
+            cfg = struct( ...
+                'group_name', '24207086_LeThanhDanh', ...
+                'course_name', 'Thực hành Phương pháp tính', ...
+                'course_code', 'ETC10021_2627_HK1_24DTV_DKD2', ...
+                'class_name', '24DTV_DKD2', ...
+                'faculty', 'Khoa Điện tử - Viễn thông', ...
+                'university', 'Trường Đại học Khoa học Tự nhiên, ĐHQG-TP.HCM', ...
+                'lecturer', 'Huỳnh Quốc Thịnh', ...
+                'academic_year', '2026 - 2027', ...
+                'repo_url', 'https://github.com/Danhle23/DoAn-PhuongPhapTinh-MATLAB', ...
+                'members', struct( ...
+                    'stt', 1, ...
+                    'mssv', '24207086', ...
+                    'name', 'Lê Thanh Danh', ...
+                    'class_name', '24DTV_DKD2', ...
+                    'role', 'Thiết kế giao diện App Designer, cài đặt các hàm giải thuật, kiểm thử và viết báo cáo', ...
+                    'contribution', 100));
+
+            if isfile(cfgPath)
+                try
+                    raw = jsondecode(fileread(cfgPath));
+                    strFields = {'group_name', 'course_name', 'course_code', 'class_name', ...
+                                 'faculty', 'university', 'lecturer', 'academic_year', 'repo_url'};
+                    for k = 1:numel(strFields)
+                        fn = strFields{k};
+                        if isfield(raw, fn) && ~isempty(raw.(fn))
+                            cfg.(fn) = char(raw.(fn));
+                        end
+                    end
+                    if isfield(raw, 'members') && ~isempty(raw.members)
+                        cfg.members = raw.members;
+                    end
+                catch
+                    % Giu cau hinh mac dinh neu file JSON khong doc duoc
+                end
+            end
+        end
+
         function [xVec, yVec, ok] = promptLoadXYFile(app)
             xVec = []; yVec = []; ok = false;
             [file, path] = uigetfile({'*.csv;*.txt;*.xlsx', 'Tập tin dữ liệu (*.csv, *.txt, *.xlsx)'}, 'Chọn file dữ liệu 2 cột (x, y)');
@@ -915,13 +939,15 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
         end
 
         % =================================================================
-        % KHỞI TẠO TOÀN BỘ GIAO DIỆN 7 TAB CHUẨN APP DESIGNER
+        % KHỞI TẠO GIAO DIỆN 6 TAB (MATLAB APP DESIGNER)
         % =================================================================
         function createComponents(app)
             app.UIFigure = uifigure('Visible', 'off');
             app.UIFigure.Position = [60, 60, 1280, 790];
-            app.UIFigure.Name = 'Studio Phương Pháp Tính & Kỹ Thuật Điện MATLAB (v2.0)';
+            app.UIFigure.Name = 'Ứng dụng Phương pháp tính - MATLAB';
             app.UIFigure.Color = [0.95 0.96 0.98];
+            if isprop(app.UIFigure, 'ThemeMode'), app.UIFigure.ThemeMode = 'manual'; end
+            if isprop(app.UIFigure, 'Theme'), app.UIFigure.Theme = 'light'; end
 
             app.RootGrid = uigridlayout(app.UIFigure, [2, 1]);
             app.RootGrid.RowHeight = {64, '1x'};
@@ -937,17 +963,18 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             hdrGrid.ColumnWidth = {'1x'};
             hdrGrid.Padding = [16 6 16 6];
             hdrGrid.RowSpacing = 2;
+            hdrGrid.BackgroundColor = [0.12 0.16 0.23];
 
             app.HeaderTitleLabel = uilabel(hdrGrid);
-            app.HeaderTitleLabel.Text = 'HỆ THỐNG GIẢI TOÁN PHƯƠNG PHÁP TÍNH & MÔ PHỎNG KỸ THUẬT ĐIỆN (MATLAB v2.0)';
+            app.HeaderTitleLabel.Text = 'PHẦN MỀM GIẢI BÀI TOÁN PHƯƠNG PHÁP TÍNH';
             app.HeaderTitleLabel.FontSize = 16;
             app.HeaderTitleLabel.FontWeight = 'bold';
             app.HeaderTitleLabel.FontColor = [1 1 1];
 
             app.HeaderStatusLabel = uilabel(hdrGrid);
-            app.HeaderStatusLabel.Text = 'Đang khởi tạo giao diện và thư viện giải thuật...';
+            app.HeaderStatusLabel.Text = 'Thực hành Phương pháp tính - Khoa Điện tử - Viễn thông, ĐH KHTN TP.HCM';
             app.HeaderStatusLabel.FontSize = 12;
-            app.HeaderStatusLabel.FontColor = [0.72 0.84 0.98];
+            app.HeaderStatusLabel.FontColor = [0.78 0.88 1.0];
 
             app.TabGroup = uitabgroup(app.RootGrid);
 
@@ -957,7 +984,6 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             app.buildTab4DaoHam();
             app.buildTab5TichPhan();
             app.buildTab6GioiThieu();
-            app.buildTab7CamNang();
 
             app.UIFigure.Visible = 'on';
         end
@@ -974,12 +1000,12 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             lg.RowHeight = {30, 30, 30, 30, 30, 32, 38, 28, 28, 28, '1x', 32};
             lg.RowSpacing = 7;
 
-            uilabel(lg, 'Text', 'Bộ đề mẫu (1-Click):', 'FontWeight', 'bold');
+            uilabel(lg, 'Text', 'Bài toán mẫu:', 'FontWeight', 'bold');
             app.RootPresetDropDown = uidropdown(lg, ...
                 'Items', {'VD1: x^3 - 2*x - 5 = 0 trên [2, 3]', ...
                           'VD2: cos(x) - x = 0 trên [0, 1]', ...
                           'VD3: e^(-x) - x = 0 trên [0, 1]', ...
-                          '⚡ Mạch Điện: Điểm làm việc Diode V_D [0.5, 0.75]'}, ...
+                          'Ứng dụng: Điểm làm việc Diode V_D [0.5, 0.75]'}, ...
                 'ItemsData', {'p1', 'p2', 'p3', 'p_ee'}, ...
                 'ValueChangedFcn', createCallbackFcn(app, @onRootPresetChanged, true));
 
@@ -1004,12 +1030,12 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 'Items', {'Chia đôi (Bisection)', ...
                           'Lặp đơn (Fixed-Point)', ...
                           'Newton-Raphson (Tiếp tuyến)', ...
-                          'Dây cung (Secant - Mở rộng)', ...
+                          'Dây cung (Secant)', ...
                           'So sánh tất cả phương pháp'}, ...
                 'ItemsData', {'bisect', 'fixed', 'newton', 'secant', 'compare'}, ...
                 'Value', 'compare');
 
-            app.RootSolveBtn = uibutton(lg, 'push', 'Text', 'TÌM NGHIỆM & GIẢI THÍCH TỪNG BƯỚC', ...
+            app.RootSolveBtn = uibutton(lg, 'push', 'Text', 'TÌM NGHIỆM & PHÂN TÍCH', ...
                 'BackgroundColor', [0.15 0.39 0.92], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onRootSolvePushed, true));
             app.RootSolveBtn.Layout.Column = [1 2];
@@ -1026,7 +1052,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             app.RootSummaryArea = uitextarea(lg, 'Editable', 'off');
             app.RootSummaryArea.Layout.Column = [1 2];
 
-            app.RootExportBtn = uibutton(lg, 'push', 'Text', 'Xuất Đồ thị PNG 300 DPI & Bảng CSV', ...
+            app.RootExportBtn = uibutton(lg, 'push', 'Text', 'Xuất Đồ thị PNG (300 DPI) & Bảng CSV', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onRootExportPushed, true));
             app.RootExportBtn.Layout.Column = [1 2];
 
@@ -1055,11 +1081,11 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             lg.RowHeight = {30, 30, 30, 30, 32, 30, 38, '1x', 32, 26};
             lg.RowSpacing = 8;
 
-            uilabel(lg, 'Text', 'Bộ đề mẫu (1-Click):', 'FontWeight', 'bold');
+            uilabel(lg, 'Text', 'Bài toán mẫu:', 'FontWeight', 'bold');
             app.InterpPresetDropDown = uidropdown(lg, ...
                 'Items', {'VD1: Mốc không cách đều (4 điểm)', ...
                           'VD2: Bảng hàm Bessel J0 (5 điểm)', ...
-                          '⚡ Cảm biến Điện: Nhiệt điện trở NTC 10k (°C -> kΩ)'}, ...
+                          'Ứng dụng: Nhiệt điện trở NTC 10k (°C -> kΩ)'}, ...
                 'ItemsData', {'p1', 'p2', 'p_ee'}, ...
                 'ValueChangedFcn', createCallbackFcn(app, @onInterpPresetChanged, true));
 
@@ -1084,7 +1110,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             uilabel(lg, 'Text', 'Giá trị cần nội suy x0:');
             app.InterpX0Edit = uieditfield(lg, 'numeric', 'Value', 2.5);
 
-            app.InterpSolveBtn = uibutton(lg, 'push', 'Text', 'TÌM ĐA THỨC & DỰ ĐOÁN NỘI SUY', ...
+            app.InterpSolveBtn = uibutton(lg, 'push', 'Text', 'TÌM ĐA THỨC & TÍNH NỘI SUY', ...
                 'BackgroundColor', [0.15 0.39 0.92], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onInterpSolvePushed, true));
             app.InterpSolveBtn.Layout.Column = [1 2];
@@ -1095,7 +1121,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             uilabel(lg, 'Text', 'Kết quả nội suy P(x0):', 'FontWeight', 'bold');
             app.InterpY0Edit = uieditfield(lg, 'text', 'Editable', 'off', 'FontWeight', 'bold');
 
-            noteLbl = uilabel(lg, 'Text', 'Bảng bên phải hiển thị đầy đủ Tỷ hiệu Newton / Trọng số Lagrange.', 'FontSize', 11);
+            noteLbl = uilabel(lg, 'Text', 'Bảng bên phải hiển thị bảng Tỷ hiệu Newton hoặc Trọng số Lagrange.', 'FontSize', 11);
             noteLbl.Layout.Column = [1 2];
 
             rightGrid = uigridlayout(g, [2, 1]);
@@ -1117,13 +1143,13 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             lg.RowHeight = {30, 30, 30, 30, 32, 30, 38, 30, 30, 30, '1x'};
             lg.RowSpacing = 7;
 
-            uilabel(lg, 'Text', 'Bộ đề mẫu (1-Click):', 'FontWeight', 'bold');
+            uilabel(lg, 'Text', 'Bài toán mẫu:', 'FontWeight', 'bold');
             app.RegPresetDropDown = uidropdown(lg, ...
                 'Items', {'VD1: Dữ liệu Tuyến tính y = a*x + b', ...
                           'VD2: Dữ liệu Hàm mũ/lũy thừa y = a*x^b', ...
                           'VD3: Dữ liệu Hàm mũ cơ số e: y = a*e^(b*x)', ...
                           'VD4: Dữ liệu Hàm Logarit y = a + b*ln(x)', ...
-                          '⚡ Mạch RC: Điện áp xả tụ điện V(t) = V0*e^(-t/RC)'}, ...
+                          'Ứng dụng: Điện áp xả tụ RC V(t) = V0*e^(-t/RC)'}, ...
                 'ItemsData', {'p1', 'p2', 'p3', 'p4', 'p_ee'}, ...
                 'ValueChangedFcn', createCallbackFcn(app, @onRegPresetChanged, true));
 
@@ -1186,11 +1212,11 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             lg.RowHeight = {30, 30, 28, 28, 28, 28, 30, 30, 30, 38, 30, '1x'};
             lg.RowSpacing = 6;
 
-            uilabel(lg, 'Text', 'Bộ đề mẫu (1-Click):', 'FontWeight', 'bold');
+            uilabel(lg, 'Text', 'Bài toán mẫu:', 'FontWeight', 'bold');
             app.DiffPresetDropDown = uidropdown(lg, ...
                 'Items', {'VD1: Hàm số f(x) = sin(x) + x^2 tại x0 = 1', ...
                           'VD2: Bảng dữ liệu rời rạc (x, y) tại x0 = 0.4', ...
-                          '⚡ Tụ Điện: Tốc độ biến thiên dV/dt (V/s) từ Oscilloscope'}, ...
+                          'Ứng dụng: Tốc độ biến thiên dV/dt (Oscilloscope)'}, ...
                 'ItemsData', {'p1', 'p2', 'p_ee'}, ...
                 'ValueChangedFcn', createCallbackFcn(app, @onDiffPresetChanged, true));
 
@@ -1246,7 +1272,8 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             rightGrid.RowHeight = {'3x', '2x'};
             rightGrid.Padding = [0 0 0 0];
             app.DiffAxes = uiaxes(rightGrid);
-            app.DiffTable = uitable(rightGrid, 'RowStriping', 'on');
+            app.DiffTable = uitable(rightGrid, 'RowStriping', 'on', ...
+                'ColumnWidth', {195, 110, 120, 'auto'});
         end
 
         function buildTab5TichPhan(app)
@@ -1261,11 +1288,11 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             lg.RowHeight = {30, 30, 28, 28, 28, 30, 28, 30, 38, 30, '1x'};
             lg.RowSpacing = 6;
 
-            uilabel(lg, 'Text', 'Bộ đề mẫu (1-Click):', 'FontWeight', 'bold');
+            uilabel(lg, 'Text', 'Bài toán mẫu:', 'FontWeight', 'bold');
             app.IntPresetDropDown = uidropdown(lg, ...
                 'Items', {'VD1: sin(x) + x^2 trên [0, pi], N = 12', ...
                           'VD2: 1/(1 + x^2) trên [0, 1], N = 6 (= pi/4)', ...
-                          '⚡ Điện Năng: Tính năng lượng W = ∫ P(t) dt (kWh)'}, ...
+                          'Ứng dụng: Điện năng W = ∫ P(t) dt (kWh)'}, ...
                 'ItemsData', {'p1', 'p2', 'p_ee'}, ...
                 'ValueChangedFcn', createCallbackFcn(app, @onIntPresetChanged, true));
 
@@ -1323,78 +1350,100 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
 
         function buildTab6GioiThieu(app)
             app.TabGioiThieu = uitab(app.TabGroup, 'Title', '6. Giới Thiệu Nhóm');
+            cfg = app.loadGroupConfig();
+
             g = uigridlayout(app.TabGioiThieu, [3, 1]);
-            g.RowHeight = {180, '1x', 44};
+            g.RowHeight = {195, '1x', 44};
             g.Padding = [14 14 14 14];
             g.RowSpacing = 10;
 
-            infoPanel = uipanel(g, 'Title', 'Giới Thiệu Đề Tài & Kiến Trúc Phần Mềm', 'FontWeight', 'bold');
-            ig = uigridlayout(infoPanel, [1, 1]);
-            app.TeamInfoArea = uitextarea(ig, 'Editable', 'off', 'Value', { ...
-                'ĐỀ TÀI: XÂY DỰNG HỆ THỐNG GIẢI QUYẾT CÁC BÀI TOÁN PHƯƠNG PHÁP TÍNH TRÊN MATLAB APP DESIGNER (v2.0)'; ...
-                'Học phần: Phương Pháp Tính và MATLAB  |  Kho mã nguồn: https://github.com/Danhle23/DoAn-PhuongPhapTinh-MATLAB'; ...
-                ''; ...
-                'ĐIỂM NHẤN CẢI TIẾN VƯỢT TRỘI (25/25 TIÊU CHÍ ỨNG DỤNG + TÍCH HỢP BÀI TOÁN KỸ THUẬT ĐIỆN):'; ...
-                '  1) Kiến trúc Module hóa 100%: 17 file hàm .m độc lập trong thư mục algorithms/ có GitHub Actions CI tự động kiểm thử.'; ...
-                '  2) Chế độ Thuyết minh Lời giải Từng bước: Tự động diễn giải ý nghĩa toán học và thay số từng bước ngay trên giao diện.'; ...
-                '  3) Tích hợp Bài toán Thực tế Ngành Điện: Phân cực Diode, cảm biến NTC, xả tụ RC, dV/dt Oscilloscope, điện năng tiêu thụ.'; ...
-                '  4) Đồ thị Động & Xuất Báo Cáo: Vẽ tiếp tuyến Newton, tốc độ hội tụ Log, tô miền tích phân, xuất PNG 300 DPI & CSV.'});
+            infoPanel = uipanel(g, 'Title', 'Thông tin Học phần & Đề tài Đồ án', 'FontWeight', 'bold');
+            ig = uigridlayout(infoPanel, [1, 2]);
+            ig.ColumnWidth = {140, '1x'};
+            ig.Padding = [10 8 10 8];
+            ig.ColumnSpacing = 12;
 
-            tblPanel = uipanel(g, 'Title', 'Danh Sách Thành Viên, Phân Công Nhiệm Vụ & Tự Đánh Giá Nhóm (Click đúp vào ô để sửa trực tiếp)', 'FontWeight', 'bold');
+            app.TeamLogoImage = uiimage(ig, 'ScaleMethod', 'fit');
+            appDir = fileparts(mfilename('fullpath'));
+            logoPath = fullfile(appDir, 'assets', 'logo_hcmus.png');
+            if isfile(logoPath)
+                app.TeamLogoImage.ImageSource = logoPath;
+            end
+
+            app.TeamInfoArea = uitextarea(ig, 'Editable', 'off', 'Value', { ...
+                'ĐỀ TÀI: PHẦN MỀM GIẢI BÀI TOÁN PHƯƠNG PHÁP TÍNH TRÊN MATLAB APP DESIGNER'; ...
+                sprintf('Đơn vị: %s - %s', cfg.faculty, cfg.university); ...
+                sprintf('Học phần: %s (%s) | Lớp: %s | Năm học: %s', cfg.course_name, cfg.course_code, cfg.class_name, cfg.academic_year); ...
+                sprintf('Giảng viên hướng dẫn: %s | Nhóm thực hiện: %s', cfg.lecturer, cfg.group_name); ...
+                sprintf('Kho mã nguồn: %s', cfg.repo_url); ...
+                ''; ...
+                'Chức năng chính: Tìm nghiệm f(x) = 0, Nội suy Newton/Lagrange, Hồi quy bình phương cực tiểu, Đạo hàm số học, Tích phân xác định và Xuất đồ thị PNG / bảng CSV.'});
+
+            tblPanel = uipanel(g, 'Title', 'Thông tin Sinh viên Thực hiện & Phân công Nhiệm vụ (Chỉnh sửa trực tiếp trong bảng)', 'FontWeight', 'bold');
             tg = uigridlayout(tblPanel, [1, 1]);
 
-            defaultMembers = table( ...
-                (1:6)', ...
-                {'22100001'; '22100002'; '22100003'; '22100004'; '22100005'; '22100006'}, ...
-                {'Danh Lê (Nhóm trưởng)'; 'Thành viên 2'; 'Thành viên 3'; 'Thành viên 4'; 'Thành viên 5'; 'Thành viên 6'}, ...
-                {'Kiến trúc App Designer + Tab Tìm Nghiệm + Quản lý GitHub & CI'; ...
-                 'Xây dựng thuật toán & Giao diện Tab Nội Suy (Newton, Lagrange)'; ...
-                 'Xây dựng thuật toán & Giao diện Tab Hồi Quy (Tuyến tính, Mũ, Mũ e, Log)'; ...
-                 'Xây dựng thuật toán & Giao diện Tab Đạo Hàm (O(h), O(h^2), Tiếp tuyến)'; ...
-                 'Xây dựng thuật toán & Giao diện Tab Tích Phân (Hình thang, Simpson 1/3, 3/8)'; ...
-                 'Kiểm thử 25 tiêu chí + Biên soạn Báo cáo Word & Sơ đồ thuật toán'}, ...
-                [18; 17; 17; 16; 16; 16], ...
+            rawMembers = cfg.members;
+            if isstruct(rawMembers)
+                nM = numel(rawMembers);
+                mCells = cell(nM, 1);
+                for k = 1:nM
+                    mCells{k} = rawMembers(k);
+                end
+            elseif iscell(rawMembers)
+                mCells = rawMembers(:);
+            else
+                mCells = {};
+            end
+
+            nM = numel(mCells);
+            sttCol = zeros(nM, 1);
+            mssvCol = cell(nM, 1);
+            nameCol = cell(nM, 1);
+            roleCol = cell(nM, 1);
+            pctCol = zeros(nM, 1);
+            for k = 1:nM
+                mk = mCells{k};
+                sttCol(k) = double(mk.stt);
+                mssvCol{k} = char(mk.mssv);
+                nameCol{k} = char(mk.name);
+                roleCol{k} = char(mk.role);
+                pctCol(k) = double(mk.contribution);
+            end
+
+            memberTbl = table(sttCol, mssvCol, nameCol, roleCol, pctCol, ...
                 'VariableNames', {'STT', 'MSSV', 'HoTen', 'NhiemVu', 'TyLeDongGop'});
 
-            app.TeamMemberTable = uitable(tg, 'Data', defaultMembers, ...
-                'ColumnName', {'STT', 'MSSV', 'Họ và Tên', 'Nhiệm vụ thực hiện chi tiết', 'Tỷ lệ đóng góp (%)'}, ...
+            app.TeamMemberTable = uitable(tg, 'Data', memberTbl, ...
+                'ColumnName', {'STT', 'MSSV', 'Họ và Tên', 'Nhiệm vụ thực hiện', 'Tỷ lệ đóng góp (%)'}, ...
                 'ColumnEditable', [false, true, true, true, true], ...
-                'ColumnWidth', {50, 110, 200, 'auto', 140}, ...
+                'ColumnWidth', {50, 110, 190, 'auto', 140}, ...
                 'RowStriping', 'on');
 
             footerGrid = uigridlayout(g, [1, 3]);
             footerGrid.ColumnWidth = {'1x', 230, 230};
             footerGrid.Padding = [0 0 0 0];
 
+            totalPct = sum(pctCol);
             app.TeamTotalLabel = uilabel(footerGrid, ...
-                'Text', 'Tổng tỷ lệ đóng góp nhóm: 100.0% (HỢP LỆ CHUẨN 100%)', ...
+                'Text', sprintf('Tổng tỷ lệ đóng góp: %.1f%% (Hợp lệ 100%%)', totalPct), ...
                 'FontWeight', 'bold', 'FontSize', 13, 'FontColor', [0.04 0.52 0.32]);
 
             app.TeamValidateBtn = uibutton(footerGrid, 'push', 'Text', 'Kiểm tra Tổng = 100%', ...
                 'BackgroundColor', [0.05 0.62 0.43], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onTeamValidatePushed, true));
 
-            app.TeamExportReportBtn = uibutton(footerGrid, 'push', 'Text', 'Xuất Bảng Nhóm ra CSV', ...
+            app.TeamExportReportBtn = uibutton(footerGrid, 'push', 'Text', 'Xuất Bảng Phân Công CSV', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onTeamExportReportPushed, true));
         end
+    end
 
-        function buildTab7CamNang(app)
-            app.TabCamNang = uitab(app.TabGroup, 'Title', '7. Sổ Tay Ôn Vấn Đáp');
-            g = uigridlayout(app.TabCamNang, [2, 1]);
-            g.RowHeight = {42, '1x'};
-            g.Padding = [14 14 14 14];
-
-            topBar = uigridlayout(g, [1, 2]);
-            topBar.ColumnWidth = {240, '1x'};
-            topBar.Padding = [0 0 0 0];
-            uilabel(topBar, 'Text', 'Chọn nội dung ôn tập nhanh:', 'FontWeight', 'bold', 'FontSize', 13);
-            app.GuideTopicDropDown = uidropdown(topBar, ...
-                'Items', {'1. Bức tranh toàn cảnh đồ án dễ hiểu trong 60 giây', ...
-                          '2. Bộ 5 câu hỏi vấn đáp thầy cô hay hỏi nhất & Đáp án 10 điểm'}, ...
-                'ItemsData', {'overview', 'qa'}, ...
-                'ValueChangedFcn', createCallbackFcn(app, @onGuideTopicChanged, true));
-
-            app.GuideContentArea = uitextarea(g, 'Editable', 'off', 'FontSize', 13);
+    methods (Access = private, Static)
+        function out = ifelse(cond, vTrue, vFalse)
+            if cond
+                out = vTrue;
+            else
+                out = vFalse;
+            end
         end
     end
 
@@ -1414,13 +1463,5 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 delete(app.UIFigure);
             end
         end
-    end
-end
-
-function out = ifelse(cond, vTrue, vFalse)
-    if cond
-        out = vTrue;
-    else
-        out = vFalse;
     end
 end

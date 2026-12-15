@@ -24,6 +24,9 @@ function res = noisuy_newton(x, y, x0)
     if n < 2
         error('Can it nhat 2 diem du lieu (x, y) de thuc hien noi suy!');
     end
+    if ~isreal(x) || ~isreal(y) || any(~isfinite(x)) || any(~isfinite(y))
+        error('Du lieu x va y phai la cac so thuc huu han.');
+    end
     if numel(unique(x)) < n
         error('Cac moc noi suy x phai doi mot phan biet (khong duoc trung nhau)!');
     end
@@ -73,6 +76,9 @@ function res = noisuy_newton(x, y, x0)
         x0 = [];
     end
     if ~isempty(x0)
+        if ~isreal(x0) || any(~isfinite(x0(:)))
+            error('Gia tri can noi suy x0 phai la so thuc huu han.');
+        end
         y0 = evalNewtonHorner(x, c, x0);
     else
         y0 = [];

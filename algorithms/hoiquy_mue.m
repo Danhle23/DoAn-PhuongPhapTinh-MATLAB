@@ -7,10 +7,13 @@ function res = hoiquy_mue(x, y, x_pred)
     y = y(:);
     n = numel(x);
     if n ~= numel(y) || n < 2
-        error('Du lieu x va y phai co cung so phan tu va n >= 2!');
+        error('Du lieu x va y phai co cung so phan tu va n >= 2.');
+    end
+    if ~isreal(x) || ~isreal(y) || any(~isfinite(x)) || any(~isfinite(y))
+        error('Du lieu x va y phai la cac so thuc huu han.');
     end
     if any(y <= 0)
-        error('Hoi quy mu co so e (y = a*e^(b*x)) yeu cau moi gia tri y > 0!');
+        error('Hoi quy mu co so e (y = a*e^(b*x)) yeu cau moi gia tri y > 0.');
     end
 
     Y = log(y);
@@ -24,7 +27,15 @@ function res = hoiquy_mue(x, y, x_pred)
 
     ss_res = sum((y - y_hat).^2);
     ss_tot = sum((y - mean(y)).^2);
-    r2 = 1 - ss_res / max(ss_tot, eps);
+    if ss_tot < 1e-15
+        if ss_res < 1e-15
+            r2 = 1.0;
+        else
+            r2 = 0.0;
+        end
+    else
+        r2 = max(0, 1 - ss_res / ss_tot);
+    end
     rmse = sqrt(mean((y - y_hat).^2));
 
     eq_str = sprintf('y = %.6g * e^(%.6g * x)', a, b);
@@ -34,6 +45,9 @@ function res = hoiquy_mue(x, y, x_pred)
     end
     y_pred = [];
     if ~isempty(x_pred)
+        if ~isreal(x_pred) || any(~isfinite(x_pred(:)))
+            error('Gia tri can du doan x phai la so thuc huu han.');
+        end
         y_pred = f_hat(x_pred);
     end
 

@@ -18,6 +18,9 @@ function res = hoiquy_tuyentinh(x, y, x_pred)
     if n ~= numel(y) || n < 2
         error('Du lieu x va y phai co cung so phan tu va n >= 2!');
     end
+    if ~isreal(x) || ~isreal(y) || any(~isfinite(x)) || any(~isfinite(y))
+        error('Du lieu x va y phai la cac so thuc huu han.');
+    end
 
     sx = sum(x);
     sy = sum(y);
@@ -47,6 +50,9 @@ function res = hoiquy_tuyentinh(x, y, x_pred)
     end
     y_pred = [];
     if ~isempty(x_pred)
+        if ~isreal(x_pred) || any(~isfinite(x_pred(:)))
+            error('Gia tri can du doan x phai la so thuc huu han.');
+        end
         y_pred = f_hat(x_pred);
     end
 

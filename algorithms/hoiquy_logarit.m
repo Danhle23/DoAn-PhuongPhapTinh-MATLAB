@@ -8,6 +8,9 @@ function res = hoiquy_logarit(x, y, x_pred)
     if n ~= numel(y) || n < 2
         error('Du lieu x va y phai co cung so phan tu va n >= 2!');
     end
+    if ~isreal(x) || ~isreal(y) || any(~isfinite(x)) || any(~isfinite(y))
+        error('Du lieu x va y phai la cac so thuc huu han.');
+    end
     if any(x <= 0)
         error('Hoi quy Logarit y = a + b*ln(x) yeu cau moi gia tri x > 0!');
     end
@@ -32,8 +35,8 @@ function res = hoiquy_logarit(x, y, x_pred)
     end
     y_pred = [];
     if ~isempty(x_pred)
-        if any(x_pred <= 0)
-            error('Gia tri x can du doan phai > 0 doi voi mo hinh Logarit.');
+        if ~isreal(x_pred) || any(~isfinite(x_pred(:))) || any(x_pred <= 0)
+            error('Gia tri x can du doan phai la so thuc huu han > 0 doi voi mo hinh Logarit.');
         end
         y_pred = f_hat(x_pred);
     end

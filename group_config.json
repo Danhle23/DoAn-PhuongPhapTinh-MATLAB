@@ -1,0 +1,21 @@
+{
+  "group_name": "24207086_LeThanhDanh",
+  "course_name": "Thực hành Phương pháp tính",
+  "course_code": "ETC10021_2627_HK1_24DTV_DKD2",
+  "class_name": "24DTV_DKD2",
+  "faculty": "Khoa Điện tử - Viễn thông",
+  "university": "Trường Đại học Khoa học Tự nhiên, ĐHQG-TP.HCM",
+  "lecturer": "Huỳnh Quốc Thịnh",
+  "academic_year": "2026 - 2027",
+  "repo_url": "https://github.com/Danhle23/DoAn-PhuongPhapTinh-MATLAB",
+  "members": [
+    {
+      "stt": 1,
+      "mssv": "24207086",
+      "name": "Lê Thanh Danh",
+      "class_name": "24DTV_DKD2",
+      "role": "Thiết kế giao diện App Designer, cài đặt các hàm giải thuật, kiểm thử và viết báo cáo",
+      "contribution": 100
+    }
+  ]
+}
