@@ -8,10 +8,10 @@
 
 #set page(
   paper: "a4",
-  margin: (top: 2.2cm, bottom: 2.2cm, left: 2.5cm, right: 2.0cm),
+  margin: (top: 2.3cm, bottom: 2.3cm, left: 2.8cm, right: 2.0cm),
   header: context {
     if counter(page).get().first() > 1 {
-      set text(size: 9.5pt, fill: rgb("#334155"))
+      set text(font: "Times New Roman", size: 10pt, style: "italic", fill: black)
       grid(
         columns: (1fr, 1fr),
         align: (left, right),
@@ -19,13 +19,13 @@
         [Khoa Điện tử - Viễn thông],
       )
       v(-0.45em)
-      line(length: 100%, stroke: 0.5pt + rgb("#94a3b8"))
+      line(length: 100%, stroke: 0.5pt + black)
     }
   },
   footer: context {
     if counter(page).get().first() > 1 {
-      set text(size: 9.5pt, fill: rgb("#334155"))
-      line(length: 100%, stroke: 0.5pt + rgb("#cbd5e1"))
+      set text(font: "Times New Roman", size: 10pt, fill: black)
+      line(length: 100%, stroke: 0.45pt + luma(110))
       v(-0.45em)
       grid(
         columns: (1fr, auto),
@@ -37,8 +37,8 @@
   },
 )
 
-#set text(font: "Times New Roman", size: 12pt, lang: "vi", fill: rgb("#0f172a"))
-#set par(justify: true, leading: 0.72em)
+#set text(font: "Times New Roman", size: 12pt, lang: "vi", fill: black)
+#set par(justify: true, leading: 0.72em, first-line-indent: 0pt)
 #show raw: set text(font: "Menlo", size: 9.5pt)
 #show math.equation: set text(font: "New Computer Modern Math")
 #show figure: set block(breakable: false)
@@ -47,110 +47,122 @@
 #set heading(numbering: "1.1")
 #show heading.where(level: 1): it => {
   pagebreak(weak: true)
-  v(0.3em)
+  v(0.2em)
   block(
     width: 100%,
-    below: 0.85em,
+    below: 0.8em,
     breakable: false,
     {
-      set text(size: 15pt, weight: "bold", fill: rgb("#0f2c59"))
+      set text(size: 14pt, weight: "bold", fill: black)
       if it.numbering != none {
-        [Chương #counter(heading).display(): ]
+        [CHƯƠNG #counter(heading).display(). ]
       }
-      it.body
-      v(0.22em)
-      line(length: 100%, stroke: 0.9pt + rgb("#1d4ed8"))
+      upper(it.body)
     },
   )
 }
 #show heading.where(level: 2): it => block(
-  above: 1.05em,
-  below: 0.5em,
+  above: 1.0em,
+  below: 0.45em,
   breakable: false,
   {
-    set text(size: 13pt, weight: "bold", fill: rgb("#1e3a5f"))
+    set text(size: 12.5pt, weight: "bold", fill: black)
     it
   },
 )
 #show heading.where(level: 3): it => block(
-  above: 0.8em,
+  above: 0.75em,
   below: 0.35em,
   breakable: false,
   {
-    set text(size: 12pt, weight: "bold", fill: rgb("#334155"))
+    set text(size: 12pt, weight: "bold", style: "italic", fill: black)
     it
   },
 )
 
-#let nice-table(..args) = {
-  set text(size: 10.5pt)
+#let plain-table(..args) = {
+  set text(size: 10.5pt, fill: black)
   set par(justify: false)
   table(
-    inset: (x: 7pt, y: 5pt),
-    stroke: 0.5pt + rgb("#94a3b8"),
-    fill: (_, row) => if row == 0 { rgb("#e8eef7") } else if calc.odd(row) { rgb("#f8fafc") } else { white },
+    inset: (x: 6pt, y: 4.5pt),
+    stroke: 0.5pt + luma(70),
+    fill: (_, row) => if row == 0 { luma(240) } else { white },
+    ..args,
+  )
+}
+
+#let compact-table(..args) = {
+  set text(size: 8.9pt, fill: black)
+  set par(justify: false, leading: 0.45em)
+  table(
+    inset: (x: 5pt, y: 2.3pt),
+    stroke: 0.45pt + luma(70),
+    fill: (_, row) => if row == 0 { luma(240) } else { white },
     ..args,
   )
 }
 
 // =========================================================================
-// TRANG BÌA (KHÔNG HEADER / FOOTER)
+// TRANG BÌA (KHUNG ĐÔI CỔ ĐIỂN ĐEN TRẮNG, KHÔNG HEADER / FOOTER)
 // =========================================================================
 #rect(
   width: 100%,
   height: 100%,
-  stroke: (thickness: 1.5pt, paint: rgb("#1e3a5f")),
-  inset: 1.0cm,
-  {
-    set align(center)
-    text(size: 12.5pt, weight: "bold")[ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH]
-    linebreak()
-    text(size: 13pt, weight: "bold", fill: rgb("#0f2c59"))[#upper(cfg.university.split(",").at(0))]
-    linebreak()
-    text(size: 12pt, weight: "bold")[#upper(cfg.faculty)]
+  stroke: 1.5pt + black,
+  inset: 4pt,
+  rect(
+    width: 100%,
+    height: 100%,
+    stroke: 0.5pt + black,
+    inset: 1.0cm,
+    {
+      set align(center)
+      text(size: 12.5pt, weight: "bold")[ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH]
+      linebreak()
+      text(size: 13pt, weight: "bold")[#upper(cfg.university.split(",").at(0))]
+      linebreak()
+      text(size: 12pt, weight: "bold")[#upper(cfg.faculty)]
 
-    v(1.2cm)
-    image("/assets/logo_hcmus.png", width: 3.6cm)
-    v(1.0cm)
+      v(1.3cm)
+      image("/assets/logo_hcmus.png", width: 3.5cm)
+      v(1.1cm)
 
-    text(size: 18pt, weight: "bold", fill: rgb("#0f2c59"))[BÁO CÁO ĐỒ ÁN CUỐI KỲ]
-    v(0.35cm)
-    text(size: 13.5pt, weight: "bold")[Học phần: #cfg.course_name]
-    linebreak()
-    text(size: 11.5pt, fill: rgb("#334155"))[Mã lớp học phần: #raw(cfg.course_code)]
+      text(size: 17pt, weight: "bold")[BÁO CÁO ĐỒ ÁN KẾT THÚC MÔN]
+      v(0.35cm)
+      text(size: 13pt, weight: "bold")[Học phần: #cfg.course_name]
+      linebreak()
+      text(size: 11.5pt)[Mã lớp học phần: #raw(cfg.course_code)]
 
-    v(1.1cm)
-    block(
-      width: 94%,
-      inset: (x: 14pt, y: 12pt),
-      fill: rgb("#f1f5f9"),
-      stroke: 0.75pt + rgb("#94a3b8"),
-      radius: 4pt,
-      text(size: 14pt, weight: "bold", fill: rgb("#0f2c59"))[
-        XÂY DỰNG ỨNG DỤNG GIẢI CÁC BÀI TOÁN PHƯƠNG PHÁP TÍNH TRÊN MATLAB APP DESIGNER
-      ],
-    )
-
-    v(1.3cm)
-    align(left)[
-      #box(inset: (left: 0.7cm))[
-        #set text(size: 12pt)
-        #grid(
-          columns: (4.5cm, 1fr),
-          row-gutter: 0.45em,
-          [*Giảng viên hướng dẫn:*], [#cfg.lecturer],
-          [*Sinh viên thực hiện:*], [#cfg.members.at(0).name],
-          [*Mã số sinh viên:*], [#raw(cfg.members.at(0).mssv)],
-          [*Lớp:*], [#raw(cfg.class_name)],
-          [*Mã nhóm nộp bài:*], [#raw(cfg.group_name)],
-          [*Kho mã nguồn:*], [#text(size: 10.5pt)[#link(cfg.repo_url)[#raw(cfg.repo_url)]]],
-        )
+      v(1.1cm)
+      line(length: 55%, stroke: 0.6pt + black)
+      v(0.35cm)
+      text(size: 13.5pt, weight: "bold")[
+        XÂY DỰNG ỨNG DỤNG GIẢI CÁC BÀI TOÁN\ PHƯƠNG PHÁP TÍNH TRÊN MATLAB APP DESIGNER
       ]
-    ]
+      v(0.35cm)
+      line(length: 55%, stroke: 0.6pt + black)
 
-    v(1fr)
-    text(size: 12pt, weight: "bold")[Thành phố Hồ Chí Minh – Năm học #cfg.academic_year]
-  },
+      v(1.2cm)
+      align(left)[
+        #box(inset: (left: 0.6cm))[
+          #set text(size: 12pt)
+          #grid(
+            columns: (4.4cm, 1fr),
+            row-gutter: 0.48em,
+            [*Giảng viên hướng dẫn:*], [#cfg.lecturer],
+            [*Sinh viên thực hiện:*], [#cfg.members.at(0).name],
+            [*MSSV:*], [#raw(cfg.members.at(0).mssv)],
+            [*Lớp:*], [#raw(cfg.class_name)],
+            [*Mã bài nộp:*], [#raw("CK_" + cfg.group_name)],
+            [*Kho mã nguồn:*], [#text(size: 10.5pt)[#link(cfg.repo_url)[#raw(cfg.repo_url)]]],
+          )
+        ]
+      ]
+
+      v(1fr)
+      text(size: 12pt, weight: "bold")[Thành phố Hồ Chí Minh, tháng 12 năm 2026]
+    },
+  ),
 )
 
 #pagebreak()
@@ -158,220 +170,218 @@
 // =========================================================================
 // MỤC LỤC
 // =========================================================================
-#outline(title: [Mục lục], indent: 1.5em, depth: 2)
+#outline(title: [MỤC LỤC], indent: 1.5em, depth: 2)
 #pagebreak()
 
 // =========================================================================
 // CHƯƠNG 1
 // =========================================================================
-= Giới thiệu đề tài và mục tiêu thực hiện
+= Giới thiệu đề tài
 
-== Bối cảnh và lý do chọn đề tài
-Trong các bài toán kỹ thuật điện – điện tử, nhiều phương trình phi tuyến và bảng số liệu đo thực nghiệm không có nghiệm giải tích tường minh. Ví dụ tiêu biểu gồm phương trình xác định điểm làm việc của đi-ốt bán dẫn theo mô hình Shockley (chứa hàm mũ), bảng tra nhiệt điện trở NTC biến thiên phi tuyến theo nhiệt độ, hoặc bài toán tính điện năng tiêu thụ bằng cách lấy tích phân chuỗi công suất đo theo thời gian.
+== Đặt vấn đề
+Trong các bài toán kỹ thuật điện - điện tử, nhiều phương trình phi tuyến và tập dữ liệu đo thực nghiệm không có nghiệm giải tích đóng. Điển hình là phương trình điểm làm việc của đi-ốt bán dẫn theo mô hình Shockley (chứa hàm mũ $e^(V / V_T)$), bảng tra đặc tính nhiệt điện trở NTC biến thiên phi tuyến theo nhiệt độ, hay tính điện năng tiêu thụ bằng tích phân chuỗi công suất đo theo thời gian.
 
-MATLAB hỗ trợ mạnh về ma trận và vẽ đồ thị, nhưng nếu chỉ chạy từng script rời rạc trong Command Window thì khó quan sát diễn biến sai số qua từng bước lặp và bất tiện khi cần so sánh nhiều phương pháp trên cùng bộ dữ liệu. Vì vậy, đồ án xây dựng một ứng dụng thống nhất bằng MATLAB App Designer (`matlab.apps.AppBase`), tách riêng phần giao diện với 20 hàm giải thuật trong thư mục `algorithms/` để thuận tiện kiểm thử và bảo trì.
+Khi giải các bài toán này bằng từng file script rời rạc trong Command Window của MATLAB, việc thay đổi tham số, so sánh tốc độ hội tụ giữa các thuật toán hoặc quan sát sai số trên đồ thị tốn nhiều thao tác thủ công và dễ nhầm lẫn dữ liệu. Để khắc phục, ứng dụng được xây dựng trên MATLAB App Designer (`matlab.apps.AppBase`) gồm 6 thẻ chức năng tương ứng với năm chủ đề phương pháp tính và một thẻ thông tin thực hiện, đồng thời tách toàn bộ thuật toán ra 20 hàm độc lập trong thư mục `algorithms/`.
 
-== Mục tiêu và phạm vi chức năng
-Ứng dụng được thiết kế xoay quanh năm nhóm bài toán cốt lõi của môn Phương pháp tính cùng một thẻ thông tin quản lý nhóm thực hiện:
-+ *Tìm nghiệm phương trình $f(x) = 0$:* Cài đặt bốn phương pháp Chia đôi (Bisection), Lặp đơn (Fixed-Point), Newton-Raphson (Tiếp tuyến) và Dây cung (Secant), kèm đồ thị hàm số, tiếp tuyến Newton và đồ thị hội tụ sai số theo thang logarit.
-+ *Nội suy đa thức:* Cài đặt nội suy Newton theo bảng tỷ hiệu kết hợp lược đồ Horner và nội suy Lagrange dạng Barycentric ổn định số học, đồng thời đối chiếu trực quan với Spline bậc ba.
-+ *Hồi quy bình phương cực tiểu:* Cài đặt bốn mô hình hồi quy gồm Tuyến tính ($y = a x + b$), Hàm lũy thừa ($y = a x^b$), Hàm mũ cơ số tự nhiên ($y = a e^(b x)$) và Hàm logarit ($y = a + b ln(x)$), tự động xếp hạng mô hình theo hệ số xác định $R^2$ và sai số căn phương trung bình (RMSE).
-+ *Đạo hàm số học:* Hỗ trợ cả chế độ hàm giải tích $f(x)$ với bước $h$ và chế độ bảng dữ liệu rời rạc $(x, y)$ theo ba công thức sai phân Tiến, Lùi, Trung tâm với các bậc chính xác $O(h)$, $O(h^2)$ và $O(h^4)$, vẽ trực quan đường tiếp tuyến và các nút lưới sai phân.
-+ *Tích phân xác định:* Hỗ trợ hàm số trên $[a, b]$ với $N$ khoảng chia và bảng dữ liệu $(x, y)$ theo Quy tắc Hình thang, Simpson $1/3$ ($N$ chẵn) và Simpson $3/8$ ($N$ chia hết cho $3$), tô miền diện tích và hiển thị bảng trọng số từng nút.
-+ *Thông tin nhóm và phân công:* Đọc cấu hình từ `group_config.json`, hiển thị thông tin học phần, logo trường, bảng tỷ lệ đóng góp có kiểm tra tổng bằng $100\%$ và hỗ trợ xuất tệp CSV.
+== Phạm vi chức năng
+Các chức năng chính đã cài đặt gồm:
++ Giải phương trình $f(x) = 0$ bằng Chia đôi, Lặp đơn, Newton-Raphson và Dây cung; vẽ đồ thị $f(x)$ cùng đồ thị hội tụ sai số theo thang logarit.
++ Nội suy đa thức theo Newton (bảng tỷ hiệu, lược đồ Horner) và Lagrange (dạng Barycentric), hỗ trợ đối chiếu với đường cong Spline bậc ba.
++ Hồi quy bình phương cực tiểu cho bốn dạng hàm: tuyến tính $y = a x + b$, hàm lũy thừa $y = a x^b$, hàm mũ cơ số $e$ ($y = a e^(b x)$) và logarit $y = a + b ln(x)$, kèm tính hệ số xác định $R^2$ và sai số RMSE.
++ Tính đạo hàm số học từ hàm $f(x)$ hoặc bảng dữ liệu $(x, y)$ theo sai phân Tiến, Lùi và Trung tâm ở các bậc $O(h)$, $O(h^2)$ và $O(h^4)$, vẽ đường tiếp tuyến tại điểm cần tính.
++ Tính tích phân xác định từ hàm $f(x)$ hoặc bảng $(x, y)$ theo quy tắc Hình thang, Simpson $1/3$ và Simpson $3/8$, tô miền diện tích và hiển thị bảng trọng số nút.
++ Hiển thị thông tin học phần, tác giả và tỷ lệ đóng góp (đọc từ `group_config.json`), kiểm tra tổng tỷ lệ bằng $100\%$ và xuất file CSV.
 
-== Tổ chức thư mục và danh sách module giải thuật
-Toàn bộ 20 tệp hàm độc lập trong thư mục `algorithms/` được phân chia theo từng nhóm chức năng như @tbl-modules.
+== Danh sách module giải thuật
+Các hàm tính toán trong thư mục `algorithms/` được phân chia theo từng phương pháp như trong @tbl-modules.
 
 #figure(
-  nice-table(
-    columns: (auto, 1.3fr, 2.2fr),
+  plain-table(
+    columns: (auto, 1.35fr, 2.2fr),
     align: (center, left, left),
-    table.header([*Nhóm*], [*Tên tệp hàm*], [*Chức năng chính*]),
-    [Phân tích cú pháp], [`parse_math_func.m`], [Chuyển biểu thức chuỗi hoặc `VT = VP` sang function handle vector hóa `@(x)`],
+    table.header([*Nhóm*], [*Tên tệp hàm*], [*Chức năng*]),
+    [Phân tích cú pháp], [`parse_math_func.m`], [Chuyển chuỗi biểu thức hoặc `VT = VP` sang function handle `@(x)` vector hóa],
     [Phân tích dữ liệu], [`parse_num_vector.m`], [Đọc chuỗi số, dải `a:h:b` hoặc `linspace` thành vector hàng `double`],
-    [Định dạng], [`poly_to_str.m`], [Chuyển vector hệ số đa thức MATLAB sang chuỗi biểu thức chuẩn],
-    [Diễn giải], [`giai_thich_tung_buoc.m`], [Tạo tóm tắt các bước tính và kết quả bằng tiếng Việt cho giao diện],
-    [Tìm nghiệm], [`pp_chiadoi.m`], [Phương pháp Chia đôi kèm quét khoảng đổi dấu và phát hiện tiệm cận đứng],
-    [Tìm nghiệm], [`pp_lap.m`], [Phương pháp Lặp đơn thủ công hoặc tự động thu hẹp khoảng và chọn tham số thư giãn $lambda$],
-    [Tìm nghiệm], [`pp_newton.m`], [Newton-Raphson chọn điểm xuất phát Fourier và đạo hàm $O(h^4)$],
-    [Tìm nghiệm], [`pp_daycung.m`], [Phương pháp Dây cung (Regula Falsi – Illinois và Secant) kiểm soát kẹt biên và chia cho 0],
-    [Nội suy], [`noisuy_newton.m`], [Bảng tỷ hiệu Newton, hệ số thu gọn và lượng giá theo sơ đồ Horner],
-    [Nội suy], [`noisuy_lagrange.m`], [Nội suy Lagrange dạng Barycentric ổn định số học khi trùng nút],
-    [Hồi quy], [`hoiquy_tuyentinh.m`], [Hồi quy bình phương cực tiểu tuyến tính $y = a x + b$],
+    [Định dạng], [`poly_to_str.m`], [Chuyển vector hệ số đa thức MATLAB sang chuỗi biểu thức],
+    [Diễn giải], [`giai_thich_tung_buoc.m`], [Tạo tóm tắt các bước lặp và công thức áp dụng hiển thị trên giao diện],
+    [Tìm nghiệm], [`pp_chiadoi.m`], [Phương pháp Chia đôi có quét khoảng đổi dấu và phát hiện điểm kỳ dị],
+    [Tìm nghiệm], [`pp_lap.m`], [Phương pháp Lặp đơn nhập tay $phi.alt(x)$ hoặc tự động chọn hệ số thư giãn $lambda$],
+    [Tìm nghiệm], [`pp_newton.m`], [Newton-Raphson chọn điểm đầu Fourier và xấp xỉ đạo hàm bậc 4],
+    [Tìm nghiệm], [`pp_daycung.m`], [Phương pháp Dây cung (Regula Falsi cải tiến Illinois và Secant)],
+    [Nội suy], [`noisuy_newton.m`], [Bảng tỷ hiệu Newton, hệ số đa thức thu gọn và lượng giá Horner],
+    [Nội suy], [`noisuy_lagrange.m`], [Nội suy Lagrange dạng Barycentric xử lý chính xác khi trùng nút],
+    [Hồi quy], [`hoiquy_tuyentinh.m`], [Hồi quy tuyến tính $y = a x + b$],
     [Hồi quy], [`hoiquy_hammu.m`], [Hồi quy hàm lũy thừa $y = a x^b$ ($x > 0, y > 0$)],
     [Hồi quy], [`hoiquy_mue.m`], [Hồi quy hàm mũ $y = a e^(b x)$ ($y > 0$)],
     [Hồi quy], [`hoiquy_logarit.m`], [Hồi quy logarit $y = a + b ln(x)$ ($x > 0$)],
     [Đạo hàm], [`daoham_tien.m`], [Sai phân Tiến $O(h)$, $O(h^2)$ và nội suy khi lưới không đều],
     [Đạo hàm], [`daoham_lui.m`], [Sai phân Lùi $O(h)$, $O(h^2)$ và nội suy khi lưới không đều],
-    [Đạo hàm], [`daoham_trungtam.m`], [Sai phân Trung tâm $O(h^2)$, $O(h^4)$ và tự động điều chỉnh tại cận biên],
-    [Tích phân], [`tichphan_hinhthang.m`], [Quy tắc Hình thang mở rộng cho lưới đều và không đều],
+    [Đạo hàm], [`daoham_trungtam.m`], [Sai phân Trung tâm $O(h^2)$, $O(h^4)$ và tự hạ bậc ở cận biên],
+    [Tích phân], [`tichphan_hinhthang.m`], [Quy tắc Hình thang cho cả lưới đều và không đều],
     [Tích phân], [`tichphan_simpson13.m`], [Simpson $1/3$ kiểm tra điều kiện $N >= 2$ và $N$ chẵn],
-    [Tích phân], [`tichphan_simpson38.m`], [Simpson $3/8$ kiểm tra điều kiện $N >= 3$ và $N$ chia hết cho $3$],
+    [Tích phân], [`tichphan_simpson38.m`], [Simpson $3/8$ kiểm tra điều kiện $N >= 3$ và $3 divides N$],
   ),
-  caption: [Danh sách các module giải thuật độc lập trong thư mục `algorithms/`.],
+  caption: [Danh sách 20 hàm độc lập trong thư mục `algorithms/`.],
 ) <tbl-modules>
 
 // =========================================================================
 // CHƯƠNG 2
 // =========================================================================
-= Cơ sở lý thuyết và minh họa thuật toán
+= Cơ sở lý thuyết và thuật toán
 
 == Giải phương trình phi tuyến $f(x) = 0$
 
 === Phương pháp Chia đôi (Bisection)
-Giả sử $f$ liên tục trên đoạn $[a, b]$ và thỏa điều kiện phân ly $f(a) dot f(b) < 0$. Tại bước lặp thứ $k$, ta xét trung điểm:
+Xét $f(x)$ liên tục trên $[a, b]$ với $f(a) dot f(b) < 0$. Ở bước lặp thứ $k$, tính trung điểm và bán kính khoảng hiện tại:
 $ c_k = (a_k + b_k) / 2, quad epsilon_k = (|b_k - a_k|) / 2 $
-Nếu $f(a_k) dot f(c_k) < 0$, ta gán $b_(k+1) = c_k$; ngược lại gán $a_(k+1) = c_k$. Sai số tiên nghiệm giảm theo cấp số nhân với công bội $1/2$:
-$ |c_k - x^*| <= (b - a) / 2^k $
-Trong hàm `pp_chiadoi.m`, nếu $f(a) dot f(b) > 0$, thuật toán quét thêm lưới 200 điểm trên $[a, b]$ để tự động tìm khoảng con đổi dấu. Điều kiện dừng sử dụng $f(c_k) = 0$ hoặc $epsilon_k <= "tol"$ (thay cho ngưỡng $|f(c_k)| < epsilon_"mach"$) nhằm tránh dừng non với các hàm có biên độ rất nhỏ như $10^(-18)(x - 2.5)$. Đồng thời, thuật toán phát hiện phân kỳ tại điểm kỳ dị (như $1/(x - 1.5)$) khi $f(c_k)$ không hữu hạn hoặc $|f(c_k)|$, $min(|f(a_k)|, |f(b_k)|)$ tăng vượt ngưỡng so với biên ban đầu.
+Nếu $f(a_k) dot f(c_k) < 0$ thì cập nhật $b_(k+1) = c_k$; ngược lại cập nhật $a_(k+1) = c_k$. Sai số sau $k$ bước thỏa $|c_k - x^*| <= (b - a) / 2^k$.
+
+Trong `pp_chiadoi.m`, nếu $f(a) dot f(b) > 0$, hàm quét thêm lưới 200 điểm trên $[a, b]$ để tìm khoảng con đổi dấu. Vòng lặp dừng khi $f(c_k) = 0$ hoặc $epsilon_k <= "tol"$ thay vì so sánh $|f(c_k)| < epsilon_"mach"$, giúp không dừng sớm với các hàm có biên độ rất nhỏ như $10^(-18)(x - 2.5)$. Nếu $f(c_k)$ không hữu hạn hoặc độ lớn $|f(c_k)|$ cùng $min(|f(a_k)|, |f(b_k)|)$ tăng đột biến so với biên ban đầu, thuật toán đánh dấu `converged = false` để tránh nhận nhầm điểm tiệm cận đứng (ví dụ $1/(x - 1.5)$) làm nghiệm.
 
 === Phương pháp Lặp đơn (Fixed-Point Iteration)
-Phương trình $f(x) = 0$ được biến đổi tương đương thành dạng $x = phi.alt(x)$ với dãy lặp $x_(k+1) = phi.alt(x_k)$. Theo nguyên lý ánh xạ co Banach, nếu $phi.alt$ ánh xạ $[a, b]$ vào chính nó và tồn tại hằng số co $q = max_(x in [a, b]) |phi.alt'(x)| < 1$, dãy hội tụ duy nhất về nghiệm $x^*$ với đánh giá sai số hậu nghiệm:
+Đưa phương trình $f(x) = 0$ về dạng $x = phi.alt(x)$ và lặp $x_(k+1) = phi.alt(x_k)$. Nếu $phi.alt$ ánh xạ $[a, b]$ vào chính nó và có hệ số co $q = max_(x in [a, b]) |phi.alt'(x)| < 1$, dãy hội tụ về nghiệm duy nhất với đánh giá hậu nghiệm:
 $ |x_(k+1) - x^*| <= q / (1 - q) |x_(k+1) - x_k| $
-Khi người dùng để trống biểu thức $phi.alt(x)$, hàm `pp_lap.m` trước hết quét tìm khoảng con đổi dấu (nếu $f(a) f(b) > 0$) rồi tự động thu hẹp khoảng phân ly bằng tối đa 6 bước chia đôi trước khi ước lượng $m = min f'(x)$ và $M = max f'(x)$ trên khoảng đã thu hẹp để xây dựng hàm thư giãn:
-$ phi.alt(x) = x - lambda f(x), quad lambda = 2 / (m + M) quad ("khi" m dot M > 0, "ngược lại" lambda = 1 / f'(x_0)) $
-Trong quá trình lặp tự động, nếu $|f(x_(k+1))|$ chưa giảm so với $|f(x_k)|$, thuật toán tự động giảm nửa bước thư giãn $lambda_"step" <- lambda_"step" / 2$ (tối đa 24 lần) nhằm giữ tính ổn định cho các hàm tăng dốc dạng hàm mũ như phương trình đi-ốt.
+Khi người dùng không nhập $phi.alt(x)$, `pp_lap.m` tìm khoảng đổi dấu rồi thu hẹp bằng tối đa 6 bước chia đôi trước khi ước lượng $m = min f'(x)$ và $M = max f'(x)$ trên khoảng thu hẹp để đặt:
+$ phi.alt(x) = x - lambda f(x), quad lambda = 2 / (m + M) quad ("nếu" m dot M > 0, "ngược lại" lambda = 1 / f'(x_0)) $
+Trong quá trình lặp, nếu $|f(x_(k+1))|$ không giảm so với $|f(x_k)|$, thuật toán giảm nửa bước thư giãn $lambda_"step" <- lambda_"step" / 2$ (tối đa 24 lần) để giữ hội tụ cho các hàm tăng dốc như phương trình đi-ốt.
 
 === Phương pháp Newton-Raphson (Tiếp tuyến)
-Xuất phát từ khai triển Taylor bậc nhất quanh $x_k$, phương pháp thay đường cong $f(x)$ bằng tiếp tuyến tại $(x_k, f(x_k))$:
+Từ khai triển Taylor bậc nhất quanh $x_k$, nghiệm xấp xỉ kế tiếp được tính theo giao điểm tiếp tuyến với trục hoành:
 $ x_(k+1) = x_k - f(x_k) / (f'(x_k)) $
-Để bảo đảm hội tụ đơn điệu và tránh dao động ban đầu, điểm xuất phát $x_0$ được chọn tại đầu mút $a$ hoặc $b$ thỏa điều kiện Fourier $f(x_0) f''(x_0) > 0$. Đạo hàm $f'(x_k)$ được xấp xỉ trung tâm 4 điểm đạt độ chính xác $O(h^4)$ với $h = min(10^(-5), 0.01(b - a))$, kèm ngưỡng kiểm tra độ dốc chuẩn hóa theo quy mô biên độ $|f|$ trên $[a, b]$. Khi $x_k$ đủ gần nghiệm đơn, phương pháp đạt hội tụ bậc hai ($|e_(k+1)| approx C |e_k|^2$).
+Điểm đầu $x_0$ được chọn tại đầu mút $a$ hoặc $b$ thỏa điều kiện Fourier $f(x_0) f''(x_0) > 0$. Đạo hàm $f'(x_k)$ dùng công thức trung tâm 4 điểm $O(h^4)$ với $h = min(10^(-5), 0.01(b - a))$ và kiểm tra ngưỡng đạo hàm chuẩn hóa theo quy mô $|f|$ trên $[a, b]$. Quanh nghiệm đơn, phương pháp hội tụ bậc hai ($|e_(k+1)| approx C |e_k|^2$).
 
-=== Phương pháp Dây cung (Regula Falsi – Illinois và Secant)
-Hàm `pp_daycung.m` ưu tiên giữ nghiệm trong khoảng phân ly khi $f(a) f(b) < 0$ (hoặc sau khi quét lưới 200 điểm tìm được khoảng con đổi dấu) bằng phương pháp Dây cung kẹp khoảng (Regula Falsi) kết hợp hiệu chỉnh Illinois:
+=== Phương pháp Dây cung (Regula Falsi - Illinois và Secant)
+Khi có khoảng đổi dấu $f(a) f(b) < 0$ (hoặc tìm được qua lưới quét 200 điểm), `pp_daycung.m` chạy Regula Falsi kèm hiệu chỉnh Illinois:
 $ x_(k+1) = b_k - f_"eff" (b_k) dot (b_k - a_k) / (f_"eff" (b_k) - f_"eff" (a_k)) $
-Nếu một đầu mút được giữ nguyên liên tiếp qua hai bước, giá trị hiệu dụng tại đầu mút đó được giảm nửa ($f_"eff" <- 0.5 f_"eff"$) để chống kẹt biên một phía và đạt hội tụ siêu tuyến tính. Trường hợp không tìm thấy khoảng đổi dấu, thuật toán chuyển sang dây cung mở (Secant) với công thức:
+Nếu một đầu mút giữ nguyên hai bước liên tiếp, giá trị $f_"eff"$ tại đầu mút đó được nhân $0.5$ để tránh kẹt biên một phía. Khi không có khoảng đổi dấu, hàm chuyển sang công thức dây cung mở (Secant) có bậc hội tụ $p approx 1.618$:
 $ x_(k+1) = x_k - f(x_k) dot (x_k - x_(k-1)) / (f(x_k) - f(x_(k-1))) $
-có bậc hội tụ $p = (1 + sqrt(5))/2 approx 1.618$. Cả hai nhánh đều kiểm tra giá trị hữu hạn tại các nút và bảo vệ mẫu số theo ngưỡng tỷ lệ với biên độ hàm nhằm tránh lỗi chia cho 0 mà vẫn xử lý chính xác các hàm có biên độ rất nhỏ.
 
 == Nội suy đa thức
 
 === Nội suy Newton và lược đồ Horner
-Với $n$ mốc phân biệt $x_1, x_2, ..., x_n$ và giá trị tương ứng $y_1, y_2, ..., y_n$, tồn tại duy nhất một đa thức $P_(n-1)(x)$ bậc không quá $n - 1$ thỏa $P_(n-1)(x_i) = y_i$. Bảng tỷ hiệu Newton được xây dựng đệ quy:
+Với $n$ mốc phân biệt $(x_i, y_i)$, bảng tỷ hiệu Newton được tính đệ quy:
 $ f[x_i] = y_i, quad f[x_i, ..., x_(i+j)] = (f[x_(i+1), ..., x_(i+j)] - f[x_i, ..., x_(i+j-1)]) / (x_(i+j) - x_i) $
-Đa thức nội suy dạng chính tắc Newton có dạng:
+Đa thức nội suy bậc không quá $n - 1$ viết dưới dạng:
 $ P_(n-1)(x) = c_1 + c_2 (x - x_1) + dots.c + c_n product_(m=1)^(n-1) (x - x_m), quad c_k = f[x_1, ..., x_k] $
-Giá trị $P_(n-1)(x_0)$ được tính bằng lược đồ Horner suy rộng theo chiều ngược từ $k = n - 1$ về $1$ với độ phức tạp $O(n)$ và ổn định số học cao hơn phép tính lũy thừa trực tiếp.
+Tại giá trị cần dự đoán $x_0$, `noisuy_newton.m` lượng giá theo lược đồ Horner ngược từ $k = n - 1$ về $1$ với độ phức tạp $O(n)$.
 
 === Nội suy Lagrange dạng Barycentric
-Đa thức nội suy Lagrange biểu diễn theo các đa thức cơ sở $L_i (x)$:
+Đa thức Lagrange cổ điển:
 $ P_(n-1)(x) = sum_(i=1)^n y_i L_i (x), quad L_i (x) = product_(j=1, j != i)^n (x - x_j) / (x_i - x_j) $
-Để tính toán ổn định ở quy mô lớn và tránh sai số chia gần 0 khi $x_0$ trùng mốc $x_i$, `noisuy_lagrange.m` tính sẵn trọng số Barycentric:
+Để tránh chia số gần 0 và cải thiện ổn định số học, `noisuy_lagrange.m` tính trọng số Barycentric:
 $ w_i = 1 / (product_(j=1, j != i)^n (x_i - x_j)), quad P(x) = (sum_(i=1)^n (w_i y_i)/(x - x_i)) / (sum_(i=1)^n (w_i)/(x - x_i)) $
-Khi $|x - x_i| < 10^(-14)$, hàm trả về trực tiếp $y_i$. Cả hai hàm Newton và Lagrange đều cảnh báo hiện tượng dao động Runge ở vùng biên khi $n >= 9$.
+Khi $|x - x_i| < 10^(-14)$, hàm trả thẳng $y_i$. Cả hai hàm nội suy đều phát cảnh báo dao động Runge khi số mốc $n >= 9$.
 
 == Hồi quy bình phương cực tiểu
-Khác với nội suy ép đường cong đi qua mọi điểm, hồi quy tìm hàm $hat(y) = f(x; a, b)$ sao cho tổng bình phương phần dư $S = sum_(i=1)^n (y_i - hat(y)_i)^2$ đạt cực tiểu. Bốn mô hình được cài đặt gồm:
-- *Tuyến tính:* $y = a x + b$, giải hệ phương trình chuẩn cho $a, b$.
-- *Hàm lũy thừa:* $y = a x^b$ ($x > 0, y > 0$), tuyến tính hóa thành $ln(y) = ln(a) + b ln(x)$.
-- *Hàm mũ cơ số $e$:* $y = a e^(b x)$ ($y > 0$), tuyến tính hóa thành $ln(y) = ln(a) + b x$.
-- *Hàm logarit:* $y = a + b ln(x)$ ($x > 0$), đặt ẩn phụ $X = ln(x)$ rồi hồi quy tuyến tính.
+Phương pháp tìm bộ tham số $(a, b)$ cực tiểu hóa tổng bình phương phần dư $S = sum_(i=1)^n (y_i - hat(y)_i)^2$ cho bốn mô hình:
+- Tuyến tính $y = a x + b$: giải trực tiếp hệ phương trình chuẩn bậc nhất.
+- Hàm lũy thừa $y = a x^b$ ($x > 0, y > 0$): tuyến tính hóa thành $ln(y) = ln(a) + b ln(x)$.
+- Hàm mũ cơ số $e$ dạng $y = a e^(b x)$ ($y > 0$): tuyến tính hóa thành $ln(y) = ln(a) + b x$.
+- Hàm logarit $y = a + b ln(x)$ ($x > 0$): đổi biến $X = ln(x)$ rồi hồi quy tuyến tính.
 
-Để so sánh công bằng giữa các mô hình trên cùng một tập dữ liệu, hai chỉ số đánh giá $R^2$ và RMSE đều được tính trên không gian $y$ gốc:
+Hệ số xác định $R^2$ và sai số căn phương trung bình RMSE của cả bốn mô hình đều được tính trên không gian $y$ gốc để so sánh trực tiếp trên cùng một thang đo:
 $ R^2 = 1 - (sum_(i=1)^n (y_i - hat(y)_i)^2) / (sum_(i=1)^n (y_i - macron(y))^2), quad "RMSE" = sqrt(1/n sum_(i=1)^n (y_i - hat(y)_i)^2) $
-Trường hợp dữ liệu hằng số ($"SS"_"tot" < 10^(-15)$), nếu phần dư bằng 0 thì $R^2 = 1.0$.
+Nếu $y$ là hằng số ($"SS"_"tot" < 10^(-15)$) và tổng bình phương sai số bằng 0 thì hàm gán $R^2 = 1.0$.
 
 == Đạo hàm số học
-Từ khai triển Taylor quanh $x_0$ với bước lưới đều $h > 0$, ba nhóm công thức sai phân được cài đặt trong `daoham_tien.m`, `daoham_lui.m` và `daoham_trungtam.m`:
-- *Sai phân Tiến:*
+Với bước lưới đều $h > 0$, ba tệp `daoham_tien.m`, `daoham_lui.m` và `daoham_trungtam.m` cài đặt các công thức sai phân suy từ khai triển Taylor:
+- Sai phân Tiến:
   $ f'(x_0) approx (f(x_0 + h) - f(x_0)) / h + O(h), quad f'(x_0) approx (-f(x_0 + 2h) + 4f(x_0 + h) - 3f(x_0)) / (2h) + O(h^2) $
-- *Sai phân Lùi:*
+- Sai phân Lùi:
   $ f'(x_0) approx (f(x_0) - f(x_0 - h)) / h + O(h), quad f'(x_0) approx (3f(x_0) - 4f(x_0 - h) + f(x_0 - 2h)) / (2h) + O(h^2) $
-- *Sai phân Trung tâm:*
+- Sai phân Trung tâm:
   $ f'(x_0) approx (f(x_0 + h) - f(x_0 - h)) / (2h) + O(h^2) $
   $ f'(x_0) approx (-f(x_0 + 2h) + 8f(x_0 + h) - 8f(x_0 - h) + f(x_0 - 2h)) / (12h) + O(h^4) $
-Ở chế độ dữ liệu rời rạc, các hàm kiểm tra tính tăng ngặt của các mốc $x_i$, kiểm tra điều kiện biên của stencil (trong `daoham_trungtam.m`, nếu chọn $O(h^4)$ tại nút cận biên chỉ đủ 3 điểm thì tự động hạ xuống $O(h^2)$ kèm cập nhật nhãn phương pháp). Khi lưới không đều hoặc $x_0$ nằm ngoài các nút lưới, thuật toán dời gốc tọa độ về $x_"shift" = x - x_0$ trước khi dựng đa thức nội suy Newton và lấy đạo hàm $P'(0)$, giúp tránh suy biến số học khi $|x|$ lớn.
+
+Ở chế độ dữ liệu rời rạc $(x, y)$, hàm kiểm tra dãy $x$ tăng ngặt và số điểm lân cận quanh $x_0$ (khi chọn $O(h^4)$ ở nút gần biên không đủ 5 điểm, `daoham_trungtam.m` tự hạ xuống $O(h^2)$ và cập nhật lại trường `res.method`). Khi lưới không đều hoặc $x_0$ không trùng mốc, thuật toán dời tọa độ về $x_"shift" = x - x_0$ trước khi dựng đa thức Newton và tính $P'(0)$ để hạn chế suy biến điều kiện số khi $|x|$ lớn.
 
 == Tích phân xác định
-Để xấp xỉ $I = integral_a^b f(x) dif x$ trên $[a, b]$ chia thành $N$ khoảng với bước $h = (b - a)/N$ và các nút $x_i = a + i h$ ($y_i = f(x_i)$):
-- *Quy tắc Hình thang mở rộng* (áp dụng cho mọi $N >= 1$, hỗ trợ cả dữ liệu không đều):
+Với tích phân $I = integral_a^b f(x) dif x$ chia $[a, b]$ thành $N$ khoảng đều $h = (b - a)/N$, các nút $x_i = a + i h$ và $y_i = f(x_i)$:
+- Quy tắc Hình thang (áp dụng mọi $N >= 1$, hỗ trợ cả dữ liệu lưới không đều):
   $ I approx h / 2 [y_0 + 2 sum_(i=1)^(N-1) y_i + y_N] $
-- *Phương pháp Simpson $1/3$* (bắt buộc $N >= 2$ và $N$ chẵn):
+- Quy tắc Simpson $1/3$ (yêu cầu $N >= 2$ và $N$ chẵn):
   $ I approx h / 3 [y_0 + 4 sum_(i "lẻ") y_i + 2 sum_(i "chẵn") y_i + y_N] $
-- *Phương pháp Simpson $3/8$* (bắt buộc $N >= 3$ và $N$ chia hết cho $3$):
+- Quy tắc Simpson $3/8$ (yêu cầu $N >= 3$ và $3 divides N$):
   $ I approx (3h) / 8 [y_0 + 3 sum_(3 divides.not i) y_i + 2 sum_(3 divides i) y_i + y_N] $
 
 // =========================================================================
 // CHƯƠNG 3
 // =========================================================================
-= Kiến trúc phần mềm và thiết kế giao diện
+= Thiết kế kiến trúc và hoạt động của ứng dụng
 
-== Phân tầng kiến trúc và tách module
-Ứng dụng được tổ chức theo mô hình hai lớp rõ ràng:
-+ *Lớp giao diện (`AppPhuongPhapTinh.m` và `AppPhuongPhapTinh_Designer.mlapp`):* Kế thừa `matlab.apps.AppBase`, quản lý `UIFigure`, bố cục lưới linh hoạt (`uigridlayout`), `uitabgroup` gồm đúng 6 thẻ chức năng và các callback xử lý sự kiện. Lớp giao diện không chứa công thức số học trực tiếp mà chuyển tham số sang các hàm trong `algorithms/`, sau đó cập nhật bảng dữ liệu (`uitable`), hộp tóm tắt (`uitextarea`) và đồ thị (`uiaxes`).
-+ *Lớp thuật toán (`algorithms/*.m`):* Gồm 20 hàm thuần túy không phụ thuộc vào UI, nhận đầu vào chuẩn hóa và trả về cấu trúc `struct` thống nhất. Nhờ tách rời này, toàn bộ thư viện giải thuật có thể chạy kiểm thử không giao diện (headless) trên cả MATLAB và GNU Octave.
+== Tổ chức lớp giao diện và lớp tính toán
+Chương trình tách thành hai tầng riêng biệt. Tầng giao diện gồm `AppPhuongPhapTinh.m` (kế thừa `matlab.apps.AppBase`) và gói nhị phân `AppPhuongPhapTinh_Designer.mlapp`, đảm nhiệm bố cục `uigridlayout`, nhóm 6 thẻ `uitabgroup` và các hàm callback sự kiện. Tầng tính toán gồm 20 hàm thuần trong `algorithms/`, không phụ thuộc đối tượng UI nên chạy kiểm thử trực tiếp được trên dòng lệnh MATLAB và GNU Octave.
 
-Để bảo đảm hiển thị nhất quán trên MATLAB R2026a (macOS vốn mặc định chế độ tối theo hệ điều hành) lẫn các phiên bản từ R2020b trở lên, hàm khởi tạo giao diện khóa chế độ sáng an toàn bằng kiểm tra thuộc tính động:
+Trên MATLAB R2026a (macOS), cửa sổ ứng dụng mặc định theo giao diện tối của hệ điều hành khiến độ tương phản trục đồ thị giảm khi xuất ảnh. Khối khởi tạo giao diện khóa chế độ sáng an toàn với kiểm tra thuộc tính `isprop` để vẫn tương thích các bản MATLAB cũ hơn (từ R2020b):
 ```matlab
 if isprop(app.UIFigure, 'ThemeMode'), app.UIFigure.ThemeMode = 'manual'; end
 if isprop(app.UIFigure, 'Theme'), app.UIFigure.Theme = 'light'; end
 ```
-Toàn bộ hàm phụ trợ nội bộ như `ifelse` được đưa vào khối `methods (Access = private, Static)` bên trong `classdef`, giúp `MLAPPSerializer` đóng gói nguyên vẹn mã nguồn vào tệp `AppPhuongPhapTinh_Designer.mlapp` mà không sinh lỗi hàm cục bộ ngoài lớp.
+Hàm phụ `ifelse` được đặt trong khối `methods (Access = private, Static)` của lớp thay vì hàm cục bộ ngoài `classdef`, giúp `MLAPPSerializer` đóng gói nguyên vẹn vào `AppPhuongPhapTinh_Designer.mlapp`.
 
-== Bộ phân tích biểu thức và kiểm soát đầu vào
-Hàm `parse_math_func.m` chuẩn hóa biểu thức toán học tự nhiên của người dùng thành `function_handle` vector hóa:
-- Chuyển phương trình dạng `VT = VP` thành `(VT) - (VP)`.
-- Chuyển `ln(...)`, `lg(...)` sang `log(...)`, `log10(...)`, đồng thời chuẩn hóa `e^(...)` và hằng số `e` sang `exp(...)` mà vẫn giữ nguyên ký hiệu khoa học như `1e-12` trong phương trình đi-ốt.
-- Hỗ trợ nhân ẩn (`2x`, `2pi`, `2e^(-x)`, `)(`, `x(`) và vector hóa các toán tử `^`, `*`, `/` thành `.^`, `.*`, `./`.
-- Bọc đầu ra thành `@(x) raw_f(x) + 0.*x` để các biểu thức hằng số (ví dụ `'5'`) luôn trả về mảng cùng kích thước với vector đầu vào `x`.
+== Xử lý biểu thức và kiểm tra đầu vào
+Hàm `parse_math_func.m` chuyển biểu thức toán học dạng chuỗi sang `function_handle` vector hóa qua các bước:
++ Tách phương trình dạng `VT = VP` thành `(VT) - (VP)`.
++ Đổi `ln(...)`, `lg(...)` thành `log(...)`, `log10(...)` và đổi `e^(...)`, hằng số `e` thành `exp(...)` mà không làm hỏng ký hiệu khoa học như `1e-12`.
++ Chèn phép nhân ẩn (`2x`, `2pi`, `2e^(-x)`, `)(`, `x(`) và vector hóa `^`, `*`, `/` thành `.^`, `.*`, `./`.
++ Bọc biểu thức đầu ra dạng `@(x) raw_f(x) + 0.*x` để hàm hằng số (như `'5'`) vẫn trả về mảng đúng kích thước của `x`.
 
-Mọi hàm giải thuật đều kiểm tra tính hữu hạn (`isfinite`), điều kiện biên ($a < b$, $"tol" > 0$, $N$ nguyên dương phù hợp phương pháp, mốc $x$ tăng ngặt không trùng lặp) và phát sinh thông báo tiếng Việt cụ thể khi đầu vào không hợp lệ.
+Trước khi chạy lặp, từng hàm giải thuật đều kiểm tra tính hữu hạn (`isfinite`), số thực (`isreal`), điều kiện khoảng $a < b$, sai số $"tol" > 0$, tính chia hết của $N$ và tính tăng ngặt của vector mốc $x$.
 
-== Luồng thao tác trên 6 thẻ chức năng
-+ *Thẻ 1 – Tìm Nghiệm:* Chọn bài toán mẫu hoặc nhập $f(x)$, $phi.alt(x)$, $[a, b]$, sai số và phương pháp; quan sát đồ thị $f(x)$ (cùng tiếp tuyến Newton) ở giữa, đồ thị hội tụ sai số thang logarit bên phải và bảng lịch sử lặp ở dưới; hỗ trợ xuất ảnh PNG 300 DPI và bảng CSV.
-+ *Thẻ 2 – Nội Suy:* Nhập trực tiếp dãy $(x, y)$ hoặc nạp tệp CSV từ `sample_data/`; chọn Newton, Lagrange hoặc chế độ so sánh với Spline bậc ba; xem đa thức thu gọn và bảng tỷ hiệu hoặc trọng số Barycentric.
-+ *Thẻ 3 – Hồi Quy:* Nạp dữ liệu thực nghiệm, chọn một mô hình cụ thể hoặc chế độ tự động xếp hạng theo $R^2$; hiển thị đường cong hồi quy, điểm dự đoán và bảng sai lệch từng điểm $|e_i|$.
-+ *Thẻ 4 – Đạo Hàm:* Chuyển đổi linh hoạt giữa đầu vào hàm số $f(x)$ và dữ liệu rời rạc $(x, y)$; chọn bậc sai số $O(h)$ hoặc $O(h^2)$ và đối chiếu Tiến, Lùi, Trung tâm cùng tiếp tuyến tại $x_0$.
-+ *Thẻ 5 – Tích Phân:* Tính tích phân xác định từ hàm số hoặc bảng đo rời rạc; đối chiếu Hình thang, Simpson $1/3$, Simpson $3/8$ khi $N$ thỏa mãn điều kiện chia hết; tô miền diện tích và liệt kê bảng trọng số $w_i$.
-+ *Thẻ 6 – Giới Thiệu Nhóm:* Nạp tự động `group_config.json` (có cấu trúc dự phòng nội bộ nếu thiếu tệp), hiển thị biểu trưng Trường ĐH Khoa học Tự nhiên (`assets/logo_hcmus.png`), thông tin môn học, giảng viên hướng dẫn, bảng thành viên cho phép chỉnh sửa trực tiếp, kiểm tra tổng tỷ lệ đóng góp bằng $100\%$ (`>= 0`, hữu hạn) và xuất bảng ra tệp CSV.
+== Hoạt động của 6 thẻ chức năng
+- Thẻ 1 (Tìm Nghiệm): cho phép chọn bài toán mẫu hoặc nhập $f(x)$, $phi.alt(x)$, $[a, b]$ và sai số; vẽ song song đồ thị hàm số kèm tiếp tuyến Newton ở khung giữa, đồ thị hội tụ sai số thang logarit ở khung phải và bảng lịch sử từng bước lặp ở phía dưới; hỗ trợ lưu ảnh PNG 300 DPI và xuất CSV.
+- Thẻ 2 (Nội Suy): nhập trực tiếp vector $(x, y)$ hoặc đọc từ file CSV trong `sample_data/`; chọn Newton, Lagrange hoặc so sánh với Spline bậc ba; in đa thức thu gọn và bảng tỷ hiệu hoặc trọng số Barycentric.
+- Thẻ 3 (Hồi Quy): nạp bảng số liệu, chạy một mô hình riêng hoặc chế độ tự động so sánh bốn mô hình và chọn theo $R^2$ lớn nhất; vẽ đường cong hồi quy, điểm dự đoán và bảng phần dư $|e_i|$.
+- Thẻ 4 (Đạo Hàm): chuyển đổi giữa nguồn hàm số $f(x)$ và bảng dữ liệu $(x, y)$; chọn bậc sai số $O(h)$ hoặc $O(h^2)$, đối chiếu ba công thức Tiến, Lùi, Trung tâm và vẽ tiếp tuyến tại $x_0$.
+- Thẻ 5 (Tích Phân): nhập hàm $f(x)$ trên $[a, b]$ với $N$ khoảng chia hoặc dữ liệu rời rạc $(x, y)$; đối chiếu Hình thang, Simpson $1/3$, Simpson $3/8$, tô miền diện tích và in bảng trọng số $w_i$.
+- Thẻ 6 (Giới Thiệu Nhóm): nạp dữ liệu từ `group_config.json`, hiển thị logo trường (`assets/logo_hcmus.png`), thông tin học phần và bảng phân công cho phép chỉnh trực tiếp, kiểm tra tổng tỷ lệ đóng góp bằng $100\%$ và xuất CSV.
 
 // =========================================================================
 // CHƯƠNG 4
 // =========================================================================
-= Kết quả thực nghiệm và kiểm thử
+= Kết quả chạy ứng dụng và kiểm thử
 
-== Kết quả giao diện thực tế trên MATLAB R2026a
-Toàn bộ 6 thẻ giao diện được kiểm chạy và xuất trực tiếp từ `AppPhuongPhapTinh` trên MATLAB R2026a ở chế độ Light Theme. Các hình từ @fig-tab1 đến @fig-tab6 minh họa kết quả hiển thị thực tế của từng chức năng.
+== Ảnh chụp giao diện thực tế trên MATLAB R2026a
+Sáu thẻ giao diện sau khi chạy trên MATLAB R2026a (chế độ Light Theme) được xuất trực tiếp thành ảnh từ @fig-tab1 đến @fig-tab6.
 
 #figure(
-  image("/screenshots/tab1_nghiem.png", width: 96%),
-  caption: [Giao diện Thẻ 1 (Tìm Nghiệm): So sánh bốn phương pháp giải $x^3 - 2x - 5 = 0$ trên $[2, 3]$ và đồ thị hội tụ logarit.],
+  image("/screenshots/tab1_nghiem.png", width: 95%),
+  caption: [Thẻ 1 (Tìm Nghiệm): So sánh bốn phương pháp giải $x^3 - 2x - 5 = 0$ trên $[2, 3]$ và đồ thị hội tụ sai số logarit.],
 ) <fig-tab1>
 
 #figure(
-  image("/screenshots/tab2_noisuy.png", width: 96%),
-  caption: [Giao diện Thẻ 2 (Nội Suy): Đa thức nội suy Newton bậc 3, bảng tỷ hiệu và điểm dự đoán tại $x_0 = 2.5$.],
+  image("/screenshots/tab2_noisuy.png", width: 95%),
+  caption: [Thẻ 2 (Nội Suy): Đa thức nội suy Newton bậc 3, bảng tỷ hiệu và điểm dự đoán tại $x_0 = 2.5$.],
 ) <fig-tab2>
 
 #figure(
-  image("/screenshots/tab3_hoiquy.png", width: 96%),
-  caption: [Giao diện Thẻ 3 (Hồi Quy): So sánh bốn mô hình hồi quy và lựa chọn mô hình tuyến tính có $R^2 = 0.99974$.],
+  image("/screenshots/tab3_hoiquy.png", width: 95%),
+  caption: [Thẻ 3 (Hồi Quy): Đối chiếu bốn mô hình hồi quy và chọn mô hình tuyến tính ($R^2 = 0.99974$).],
 ) <fig-tab3>
 
 #figure(
-  image("/screenshots/tab4_daoham.png", width: 96%),
-  caption: [Giao diện Thẻ 4 (Đạo Hàm): Đối chiếu sai phân Tiến, Lùi, Trung tâm $O(h^2)$ tại $x_0 = 1$ kèm tiếp tuyến minh họa.],
+  image("/screenshots/tab4_daoham.png", width: 95%),
+  caption: [Thẻ 4 (Đạo Hàm): So sánh sai phân Tiến, Lùi, Trung tâm $O(h^2)$ tại $x_0 = 1$ và đường tiếp tuyến.],
 ) <fig-tab4>
 
 #figure(
-  image("/screenshots/tab5_tichphan.png", width: 96%),
-  caption: [Giao diện Thẻ 5 (Tích Phân): So sánh Hình thang, Simpson $1/3$ và Simpson $3/8$ cho $integral_0^pi (sin x + x^2) dif x$ với $N = 12$.],
+  image("/screenshots/tab5_tichphan.png", width: 95%),
+  caption: [Thẻ 5 (Tích Phân): So sánh Hình thang, Simpson $1/3$ và Simpson $3/8$ cho $integral_0^pi (sin x + x^2) dif x$ với $N = 12$.],
 ) <fig-tab5>
 
 #figure(
-  image("/screenshots/tab6_gioithieu.png", width: 96%),
-  caption: [Giao diện Thẻ 6 (Giới Thiệu Nhóm): Thông tin học phần, logo HCMUS và bảng phân công cá nhân đọc từ `group_config.json`.],
+  image("/screenshots/tab6_gioithieu.png", width: 95%),
+  caption: [Thẻ 6 (Giới Thiệu Nhóm): Thông tin học phần, logo HCMUS và bảng phân công đọc từ `group_config.json`.],
 ) <fig-tab6>
 
-== Kiểm thử tự động và đối chiếu nghiệm giải tích
-Hai bộ kiểm thử `tests/ci_octave_verify.m` (đối chiếu các ca nghiệm chuẩn cùng 77 trường hợp kiểm thử biên chạy trên cả GNU Octave và MATLAB) và `tests/run_all_tests.m` (kiểm tra khởi tạo `AppPhuongPhapTinh`, ánh xạ đầy đủ đồ thị trên cả 6 trục tọa độ, chế độ Light Theme, đóng gói `AppPhuongPhapTinh_Designer.mlapp` và thực thi callback trực tiếp trên tệp `.mlapp`) đều hoàn tất với toàn bộ ca đạt chuẩn. @tbl-verify trình bày đối chiếu giữa giá trị giải tích chuẩn và kết quả tính toán từ phần mềm trên các ca đại diện.
+== Kiểm thử tự động và đối chiếu giá trị giải tích
+Quá trình kiểm tra sử dụng hai kịch bản: `tests/ci_octave_verify.m` gồm 77 ca kiểm thử giải thuật và trường hợp biên (chạy được trên cả GNU Octave và MATLAB) và `tests/run_all_tests.m` kiểm tra khởi tạo `AppPhuongPhapTinh`, kiểm tra dữ liệu vẽ trên cả 6 trục `uiaxes`, đóng gói `AppPhuongPhapTinh_Designer.mlapp` và gọi thử callback trực tiếp trên file `.mlapp`. Các giá trị đối chiếu với nghiệm giải tích của từng phương pháp được liệt kê trong @tbl-verify.
 
 #figure(
-  nice-table(
+  plain-table(
     columns: (1.1fr, 1.8fr, 0.9fr, 1.15fr, 0.65fr),
     align: (left, left, right, right, right),
-    table.header([*Nhóm thuật toán*], [*Bài toán kiểm thử*], [*Giá trị chuẩn*], [*Kết quả MATLAB*], [*Sai lệch*]),
+    table.header([*Phương pháp*], [*Ca kiểm thử*], [*Giá trị chuẩn*], [*Kết quả MATLAB*], [*Sai lệch*]),
     [Chia đôi (`pp_chiadoi`)], [$x^3 - 2x - 5 = 0,$ $[2, 3],$ $"tol" = 10^(-7)$], [`2.0945514815`], [`2.0945515037`\ (24 lặp)], [`< 1e-7`],
     [Chia đôi biên độ nhỏ], [$10^(-18)(x - 2.5) = 0,$ $[1, 3.2],$ $"tol" = 10^(-6)$], [`2.5000000000`], [`2.5000001431`\ (22 lặp)], [`< 1e-6`],
     [Lặp đơn (`pp_lap`)], [$phi.alt(x) = (2x + 5)^(1/3)$ và tự động, $[2, 3],$ $"tol" = 10^(-7)$], [`2.0945514815`], [`2.0945514985` (thủ công, 9 lặp)\ `2.0945514832` (tự động, 3 lặp)], [`< 1e-7`],
@@ -390,47 +400,47 @@ Hai bộ kiểm thử `tests/ci_octave_verify.m` (đối chiếu các ca nghiệ
     [Simpson $1/3$ ($N = 4$)], [$integral_0^2 x^3 dif x$], [`4.00000000`], [`4.00000000`], [`< 1e-12`],
     [Simpson $3/8$ ($N = 3$)], [$integral_0^2 x^3 dif x$], [`4.00000000`], [`4.00000000`], [`< 1e-15`],
   ),
-  caption: [Tổng hợp đối chiếu kết quả tính toán với nghiệm giải tích trên các ca kiểm thử chuẩn.],
+  caption: [Kết quả đối chiếu với nghiệm giải tích trên các ca kiểm thử chuẩn.],
 ) <tbl-verify>
 
-Ngoài các ca nghiệm đúng, bộ kiểm thử còn xác nhận xử lý đúng các trường hợp biên: từ chối hội tụ giả tại điểm kỳ dị $1/(x - 1.5)$ trên cả $[1, 2]$ và $[1, 2.1]$; từ chối mốc $x$ trùng lặp trong nội suy, đạo hàm và tích phân dữ liệu; trả về $R^2 = 1$ với dữ liệu $y$ hằng số; phát hiện sai tham số $N$ không nguyên, âm, lẻ (Simpson $1/3$) hoặc không chia hết cho $3$ (Simpson $3/8$).
+Ngoài các ca nghiệm đúng, bộ test `ci_octave_verify.m` còn kiểm tra các tình huống biên gồm: loại điểm kỳ dị $1/(x - 1.5)$ trên cả $[1, 2]$ và $[1, 2.1]$ (cũng như dạng tỷ lệ nhỏ $10^(-5)/(x - 1.5)$); hội tụ mạch đi-ốt $10^(-12)(e^(x/0.026) - 1) + (x - 5)/1000 = 0$ trên cả bốn bộ giải; báo lỗi mốc $x$ trùng trong nội suy, đạo hàm, tích phân; trả $R^2 = 1$ với dữ liệu $y$ hằng số; báo lỗi khi $N$ lẻ (Simpson $1/3$) hoặc không chia hết cho $3$ (Simpson $3/8$). Toàn bộ 77 ca đều vượt qua trên GNU Octave và MATLAB R2026a.
 
 // =========================================================================
 // CHƯƠNG 5
 // =========================================================================
 = Hạn chế và hướng khắc phục
 
-Trong quá trình phân tích giải thuật và kiểm thử trường hợp biên, một số hạn chế cố hữu của các phương pháp số cổ điển đã được ghi nhận cùng hướng xử lý cụ thể:
+Qua quá trình cài đặt và kiểm thử biên, các hạn chế hiện có của các phương pháp số trong ứng dụng cùng hướng xử lý được ghi nhận như sau:
 
-+ *Nghiệm bội chẵn và nhiều nghiệm trong khoảng $[a, b]$:* Phương pháp Chia đôi dựa trên đổi dấu $f(a)f(b) < 0$ không phát hiện được nghiệm bội chẵn (nơi đồ thị tiếp xúc trục hoành mà không đổi dấu), đồng thời chỉ trả về khoảng đổi dấu đầu tiên khi có nhiều nghiệm. *Hướng khắc phục:* Tách khoảng bằng cực trị đạo hàm $f'(x) = 0$ hoặc kết hợp phương pháp Newton có giảm bậc đa thức để tìm toàn bộ nghiệm thực.
-+ *Hiện tượng dao động Runge ở nội suy bậc cao:* Khi số điểm mốc cách đều tăng lớn ($n >= 9$), đa thức nội suy bậc $n - 1$ có thể dao động mạnh ở hai đầu khoảng dù đi qua chính xác mọi điểm dữ liệu. *Hướng khắc phục:* Ứng dụng đã phát cảnh báo khi $n >= 9$ và cung cấp chế độ đối chiếu với Spline bậc ba; có thể mở rộng thêm tùy chọn phân bố nút Chebyshev hoặc nội suy từng khúc Hermite.
-+ *Sai lệch tối ưu khi tuyến tính hóa hồi quy phi tuyến:* Phép biến đổi logarit $ln(y)$ biến đổi trọng số sai số theo tỷ lệ tương đối thay vì cực tiểu hóa trực tiếp tổng bình phương sai lệch trên $y$ gốc. *Hướng khắc phục:* Các hàm hồi quy hiện đã tính $R^2$ và RMSE trên $y$ gốc để phản ánh đúng sai lệch thực tế; bước phát triển tiếp theo là bổ sung bộ giải bình phương cực tiểu phi tuyến Gauss–Newton hoặc Levenberg–Marquardt.
-+ *Sai số triệt tiêu dấu chấm động khi bước $h$ quá nhỏ:* Trong đạo hàm số học, giảm $h$ quá nhỏ (ví dụ $h < 10^(-8)$) làm tăng sai số làm tròn dạng $O(epsilon_"mach" / h)$ do trừ hai giá trị gần bằng nhau trong chuẩn IEEE-754 `double`. *Hướng khắc phục:* Ứng dụng cung cấp công thức sai phân trung tâm $O(h^4)$ để đạt độ chính xác cao ở bước $h$ vừa phải ($10^(-4)$ đến $10^(-2)$), hạn chế vùng mất chữ số có nghĩa.
-+ *Ràng buộc số khoảng chia và kỳ dị biên trong Newton–Cotes:* Simpson $1/3$ và $3/8$ yêu cầu lưới đều cùng tính chia hết của $N$, đồng thời cả ba quy tắc Newton–Cotes đóng đều đánh giá hàm trực tiếp tại hai cận $a, b$ nên không tính được nếu hàm bị gián đoạn ở đầu mút. *Hướng khắc phục:* Kiểm tra chặt tính chia hết và hữu hạn tại mọi nút chia trước khi tính; có thể mở rộng thêm cầu phương Gauss–Legendre (mở hai đầu mút) và tích phân thích nghi Simpson.
++ Nghiệm bội chẵn và nhiều nghiệm trong $[a, b]$: Phương pháp Chia đôi dựa vào đổi dấu $f(a)f(b) < 0$ nên bỏ sót nghiệm bội chẵn (đồ thị tiếp xúc trục hoành không đổi dấu) và chỉ tìm khoảng đổi dấu đầu tiên nếu đoạn chứa nhiều nghiệm. Hướng khắc phục là kết hợp tìm cực trị qua $f'(x) = 0$ để tách khoảng hoặc giảm bậc đa thức sau khi tìm được từng nghiệm.
++ Dao động Runge với nội suy bậc cao: Khi số mốc cách đều tăng ($n >= 9$), đa thức nội suy bậc $n - 1$ dễ dao động lớn gần hai đầu khoảng dù đi qua đúng các điểm mốc. Ứng dụng hiện cảnh báo khi $n >= 9$ và cho đối chiếu với Spline bậc ba; có thể bổ sung thêm nút Chebyshev hoặc nội suy Hermite từng khúc.
++ Sai lệch trọng số khi tuyến tính hóa hồi quy phi tuyến: Biến đổi $ln(y)$ tối ưu sai số tương đối thay vì tổng bình phương sai lệch trực tiếp trên $y$. Các hàm hiện đã tính $R^2$ và RMSE trên $y$ gốc để phản ánh đúng sai lệch thực tế; có thể cải thiện độ khớp bằng giải trực tiếp bình phương cực tiểu phi tuyến Gauss-Newton hoặc Levenberg-Marquardt.
++ Mất chữ số có nghĩa khi bước đạo hàm $h$ quá nhỏ: Nếu chọn $h < 10^(-8)$, sai số làm tròn $O(epsilon_"mach"/h)$ trong phép trừ hai giá trị gần nhau theo chuẩn IEEE-754 `double` sẽ lấn át sai số cắt cụt. Việc dùng sai phân trung tâm $O(h^4)$ cho phép giữ $h$ ở vùng $10^(-4)$ đến $10^(-2)$ mà vẫn đạt độ chính xác cao.
++ Ràng buộc lưới đều và kỳ dị đầu mút trong Newton-Cotes: Simpson $1/3$ và $3/8$ bắt buộc lưới đều kèm điều kiện chia hết của $N$, đồng thời cả ba công thức đóng đều tính giá trị hàm tại cận $a, b$ nên không áp dụng được nếu hàm gián đoạn ở đầu mút. Hướng mở rộng là bổ sung cầu phương mở Gauss-Legendre và tích phân thích nghi Simpson.
 
 // =========================================================================
 // CHƯƠNG 6
 // =========================================================================
-= Quản lý mã nguồn bằng Git và GitHub
+= Quản lý mã nguồn với Git và GitHub
 
-Mã nguồn của đồ án được lưu trữ và theo dõi phiên bản trên GitHub tại địa chỉ:
+Toàn bộ mã nguồn ứng dụng, tập kiểm thử và tài liệu được lưu tại kho GitHub:
 #align(center)[#link(cfg.repo_url)[#raw(cfg.repo_url)]]
 
-Quy trình làm việc và kiểm soát chất lượng mã nguồn gồm ba thành phần:
-+ *Cấu trúc tệp và loại trừ tệp tạm:* Tệp `.gitignore` loại trừ các tệp tự lưu của MATLAB (`*.asv`, `*.m~`, `*.autosave`), thư mục sản phẩm đóng gói (`dist/`) và tệp hệ thống (`.DS_Store`, `__pycache__/`), giữ lịch sử kho lưu trữ gọn gàng.
-+ *Tách lịch sử commit theo nhóm chức năng:* Các thay đổi được ghi nhận theo từng nhóm bài toán (`feat(core)`, `feat(nghiem)`, `feat(noisuy)`, `feat(hoiquy)`, `feat(daoham-tichphan)`, `feat(ui)`) trên nhánh chính `main`, giúp dễ đối chiếu lại lịch sử sửa đổi của từng module trong `algorithms/` và lớp giao diện.
-+ *Kiểm thử tự động trên GitHub Actions (CI):* Tệp cấu hình `.github/workflows/ci_verify.yml` tự động kích hoạt mỗi khi đẩy mã lên `main` hoặc `feat/**`, cài đặt GNU Octave trên môi trường Ubuntu và chạy `octave --no-gui --quiet tests/ci_octave_verify.m` để bảo đảm toàn bộ 20 hàm trong `algorithms/` luôn vượt qua 77 kiểm tra trường hợp biên cùng các ca đối chiếu hàm chuẩn.
+Việc quản lý phiên bản được thực hiện với ba điểm chính:
++ Cấu hình `.gitignore` để không đưa các tệp tự lưu của MATLAB (`*.asv`, `*.m~`, `*.autosave`), thư mục đóng gói (`dist/`) và tệp hệ thống (`.DS_Store`, `__pycache__/`) vào kho lưu trữ.
++ Ghi nhận lịch sử commit theo từng nhóm bài toán (`feat(core)`, `feat(nghiem)`, `feat(noisuy)`, `feat(hoiquy)`, `feat(daoham-tichphan)`, `feat(ui)`) trên nhánh chính `main`, thuận tiện tra cứu khi cần sửa đổi riêng từng tệp trong `algorithms/`.
++ Thiết lập quy trình kiểm thử tự động trên GitHub Actions tại `.github/workflows/ci_verify.yml`: mỗi lần `push` lên `main` hoặc mở `pull_request`, hệ thống tự cài GNU Octave trên Ubuntu và chạy `octave --no-gui --quiet tests/ci_octave_verify.m` để kiểm chứng toàn bộ 20 hàm với 77 ca kiểm thử.
 
 // =========================================================================
 // CHƯƠNG 7
 // =========================================================================
-= Phân công thực hiện và tổng kết
+= Phân công thực hiện và đánh giá
 
-== Bảng phân công nhiệm vụ và tỷ lệ đóng góp
-Đồ án được thực hiện theo hình thức cá nhân; dữ liệu phân công dưới đây được đọc trực tiếp từ tệp cấu hình `group_config.json` dùng chung với Thẻ 6 của ứng dụng (@tbl-team).
+== Phân công nhiệm vụ và tỷ lệ đóng góp
+Đồ án được thực hiện theo hình thức cá nhân; thông tin thành viên và tỷ lệ đóng góp đọc từ `group_config.json` (dùng chung với Thẻ 6 của ứng dụng) được liệt kê tại @tbl-team.
 
 #figure(
-  nice-table(
+  plain-table(
     columns: (auto, auto, 1.15fr, auto, 2.3fr, auto),
     align: (center, center, left, center, left, right),
     table.header([*STT*], [*MSSV*], [*Họ và tên*], [*Lớp*], [*Nhiệm vụ thực hiện*], [*Tỷ lệ*]),
@@ -445,22 +455,11 @@ Quy trình làm việc và kiểm soát chất lượng mã nguồn gồm ba th�
     table.cell(colspan: 5, align: right)[*Tổng tỷ lệ đóng góp*],
     [*#cfg.members.map(m => m.contribution).sum()%*],
   ),
-  caption: [Bảng phân công thực hiện và tỷ lệ đóng góp đọc từ `group_config.json`.],
+  caption: [Bảng phân công nhiệm vụ và tỷ lệ đóng góp.],
 ) <tbl-team>
 
-== Tự đánh giá mức độ hoàn thành theo tiêu chí
-@tbl-self-eval-report và @tbl-self-eval-app tổng hợp mức độ hoàn thiện của từng hạng mục trong phần báo cáo (chiếm $30\%$ trọng số học phần) và phần ứng dụng (chiếm $70\%$ trọng số học phần), đối chiếu trực tiếp với mã nguồn, giao diện thực tế và kết quả kiểm thử tự động.
-
-#let compact-table(..args) = {
-  set text(size: 9.2pt)
-  set par(justify: false, leading: 0.52em)
-  table(
-    inset: (x: 5pt, y: 3.3pt),
-    stroke: 0.45pt + rgb("#94a3b8"),
-    fill: (_, row) => if row == 0 { rgb("#e8eef7") } else if calc.odd(row) { rgb("#f8fafc") } else { white },
-    ..args,
-  )
-}
+== Tự đánh giá theo tiêu chí
+Kết quả tự đánh giá mức độ hoàn thành cho phần báo cáo (trọng số $30\%$) và phần ứng dụng (trọng số $70\%$) được đối chiếu trực tiếp với mã nguồn, giao diện và kết quả kiểm thử tại @tbl-self-eval-report và @tbl-self-eval-app.
 
 #figure(
   compact-table(
@@ -468,16 +467,16 @@ Quy trình làm việc và kiểm soát chất lượng mã nguồn gồm ba th�
     align: (center, left, left, right, right),
     table.header([*TT*], [*Hạng mục báo cáo*], [*Vị trí trình bày*], [*Tối đa*], [*Tự đánh giá*]),
     [1], [Trang bìa, giới thiệu đề tài, thông tin tác giả], [Trang bìa, Chương 1 và @tbl-team], [1.0], [1.0],
-    [2], [Minh họa thuật toán cho từng phương pháp], [Chương 2 (đầy đủ công thức & bước xử lý)], [2.5], [2.5],
+    [2], [Minh họa thuật toán cho từng phương pháp], [Chương 2 (công thức và bước xử lý)], [2.5], [2.5],
     [3], [Mô tả kiến trúc và hoạt động của ứng dụng], [Chương 3 (phân tầng, parser, 6 thẻ UI)], [1.5], [1.5],
     [4], [Minh họa kết quả và ca kiểm thử từng phương pháp], [Chương 4 (@fig-tab1 – @fig-tab6, @tbl-verify)], [2.0], [2.0],
-    [5], [Phân tích hạn chế và đề xuất hướng khắc phục], [Chương 5 (5 nhóm hạn chế & giải pháp)], [1.0], [1.0],
-    [6], [Quản lý mã nguồn và kiểm thử tự động trên GitHub], [Chương 6 (repo GitHub + Actions CI)], [1.0], [1.0],
-    [7], [Phân công, tỷ lệ 100% và tự đánh giá hoàn thành], [Chương 7 (@tbl-team – @tbl-self-eval-app)], [1.0], [1.0],
+    [5], [Phân tích hạn chế và hướng khắc phục], [Chương 5 (5 nhóm hạn chế và giải pháp)], [1.0], [1.0],
+    [6], [Quản lý mã nguồn và CI trên GitHub], [Chương 6 (repo GitHub và Actions CI)], [1.0], [1.0],
+    [7], [Phân công, tỷ lệ 100% và tự đánh giá tiêu chí], [Chương 7 (@tbl-team – @tbl-self-eval-app)], [1.0], [1.0],
     table.cell(colspan: 3, align: right)[*Tổng điểm phần báo cáo (trọng số 30%)*],
     [*10.0*], [*10.0*],
   ),
-  caption: [Bảng tự đánh giá mức độ hoàn thành các hạng mục phần báo cáo.],
+  caption: [Bảng tự đánh giá mức độ hoàn thành phần báo cáo.],
 ) <tbl-self-eval-report>
 
 #figure(
@@ -492,20 +491,20 @@ Quy trình làm việc và kiểm soát chất lượng mã nguồn gồm ba th�
     [5], [Thiết kế giao diện Thẻ Tích Phân], [Thẻ 5 (`AppPhuongPhapTinh.m`, @fig-tab5)], [0.4], [0.4],
     [6], [Thiết kế giao diện Thẻ Giới Thiệu Nhóm], [Thẻ 6 (`group_config.json`, @fig-tab6)], [0.4], [0.4],
     [7], [Tìm nghiệm bằng phương pháp Chia đôi], [`algorithms/pp_chiadoi.m`], [0.4], [0.4],
-    [8], [Tìm nghiệm bằng phương pháp Lặp đơn], [`algorithms/pp_lap.m` (thủ công & tự động)], [0.4], [0.4],
-    [9], [Tìm nghiệm bằng phương pháp Newton], [`algorithms/pp_newton.m` (+ `pp_daycung.m`)], [0.4], [0.4],
-    [10], [Vẽ đồ thị hàm số cần tìm nghiệm], [`RootAxes` kèm tiếp tuyến & đồ thị hội tụ log], [0.4], [0.4],
+    [8], [Tìm nghiệm bằng phương pháp Lặp đơn], [`algorithms/pp_lap.m` (thủ công và tự động)], [0.4], [0.4],
+    [9], [Tìm nghiệm bằng phương pháp Newton], [`algorithms/pp_newton.m` (kèm `pp_daycung.m`)], [0.4], [0.4],
+    [10], [Vẽ đồ thị hàm số cần tìm nghiệm], [`RootAxes` kèm tiếp tuyến và đồ thị hội tụ log], [0.4], [0.4],
     [11], [Tìm đa thức nội suy Newton], [`algorithms/noisuy_newton.m` (bảng tỷ hiệu)], [0.4], [0.4],
     [12], [Dự đoán giá trị bằng nội suy Newton], [Lượng giá $P(x_0)$ qua sơ đồ Horner], [0.4], [0.4],
     [13], [Tìm đa thức nội suy Lagrange], [`algorithms/noisuy_lagrange.m` (Barycentric)], [0.4], [0.4],
     [14], [Dự đoán giá trị bằng nội suy Lagrange], [Lượng giá $P(x_0)$ ổn định tại mốc trùng], [0.4], [0.4],
     [15], [Tìm và vẽ hồi quy tuyến tính], [`algorithms/hoiquy_tuyentinh.m`, `RegAxes`], [0.4], [0.4],
     [16], [Tìm và vẽ hồi quy hàm lũy thừa ($a x^b$)], [`algorithms/hoiquy_hammu.m`, `RegAxes`], [0.4], [0.4],
-    [17], [Tìm và vẽ hồi quy hàm mũ $e$ ($a e^(b x)$)], [`algorithms/hoiquy_mue.m` (+ `hoiquy_logarit.m`)], [0.4], [0.4],
+    [17], [Tìm và vẽ hồi quy hàm mũ $e$ ($a e^(b x)$)], [`algorithms/hoiquy_mue.m` (kèm `hoiquy_logarit.m`)], [0.4], [0.4],
     [18], [Tính đạo hàm từ dữ liệu rời rạc $(x, y)$], [Chế độ `'data'` trong `daoham_*.m`], [0.4], [0.4],
     [19], [Tính đạo hàm từ hàm số $f(x)$], [Chế độ `'func'` với bước lưới $h$], [0.4], [0.4],
     [20], [Chuyển đổi xấp xỉ Tiến, Lùi, Trung tâm], [`daoham_tien`, `daoham_lui`, `daoham_trungtam`], [0.4], [0.4],
-    [21], [Tính tích phân Hình thang từ dữ liệu $(x, y)$], [`tichphan_hinhthang.m` (lưới đều & không đều)], [0.4], [0.4],
+    [21], [Tính tích phân Hình thang từ dữ liệu $(x, y)$], [`tichphan_hinhthang.m` (lưới đều và không đều)], [0.4], [0.4],
     [22], [Tính tích phân Hình thang từ hàm số $f(x)$], [`tichphan_hinhthang.m` chế độ `'func'`], [0.4], [0.4],
     [23], [Tính tích phân bằng Simpson $1/3$], [`algorithms/tichphan_simpson13.m` ($N$ chẵn)], [0.4], [0.4],
     [24], [Tính tích phân bằng Simpson $3/8$], [`algorithms/tichphan_simpson38.m` ($3 divides N$)], [0.4], [0.4],
@@ -513,10 +512,8 @@ Quy trình làm việc và kiểm soát chất lượng mã nguồn gồm ba th�
     table.cell(colspan: 3, align: right)[*Tổng điểm phần ứng dụng (trọng số 70%)*],
     [*10.0*], [*10.0*],
   ),
-  caption: [Bảng tự đánh giá mức độ hoàn thành các hạng mục phần ứng dụng.],
+  caption: [Bảng tự đánh giá mức độ hoàn thành phần ứng dụng.],
 ) <tbl-self-eval-app>
 
-== Tổng kết và hướng phát triển
-Ứng dụng đã hoàn thiện đầy đủ năm nhóm bài toán Phương pháp tính cùng thẻ giới thiệu thông tin học phần trên cả mã nguồn `.m` (`AppPhuongPhapTinh.m`) và gói nhị phân App Designer (`AppPhuongPhapTinh_Designer.mlapp`), hoạt động ổn định trên MATLAB R2026a ở chế độ Light Theme. Các thuật toán được tách module độc lập, vượt qua toàn bộ 77 kiểm tra biên cùng các ca đối chiếu tự động trên GNU Octave và MATLAB, đồng thời khắc phục các trường hợp biên như biểu thức hằng số, sai số biên độ nhỏ, điểm kỳ dị tiệm cận đứng và kiểm tra tính tăng ngặt của dữ liệu rời rạc.
-
-Trong thời gian tới, phần mềm có thể mở rộng thêm bài toán giải hệ phương trình tuyến tính (Gauss, phân rã LU, lặp Jacobi/Gauss–Seidel), giải phương trình vi phân thường (Euler, Runge–Kutta bậc 4) và cầu phương Gauss–Legendre để hoàn thiện bộ công cụ tính toán số phục vụ các học phần chuyên ngành Điện tử – Viễn thông.
+== Tổng kết
+Cả hai phiên bản giao diện (`AppPhuongPhapTinh.m` và `AppPhuongPhapTinh_Designer.mlapp`) cùng 20 hàm giải thuật rời trong `algorithms/` đã chạy kiểm chứng trên MATLAB R2026a và vượt qua toàn bộ 77 ca kiểm thử trên GNU Octave. Các trường hợp dễ gây lỗi khi sử dụng thực tế như biểu thức hằng số, sai số biên độ nhỏ, điểm kỳ dị tiệm cận đứng và kiểm tra tính tăng ngặt của dữ liệu đều đã được xử lý. Nếu tiếp tục phát triển, có thể bổ sung thêm nhóm giải hệ phương trình tuyến tính (Gauss, LU, lặp Gauss-Seidel) và giải phương trình vi phân thường (Euler, Runge-Kutta bậc 4) vào cùng cấu trúc thẻ hiện tại.
