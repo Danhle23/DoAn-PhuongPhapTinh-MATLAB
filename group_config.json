@@ -1,5 +1,5 @@
 {
-  "group_name": "24207086_LeThanhDanh",
+  "group_name": "DanhKhanhBaoDat",
   "course_name": "Thực hành Phương pháp tính",
   "course_code": "ETC10021_2627_HK1_24DTV_DKD2",
   "class_name": "24DTV_DKD2",
@@ -14,8 +14,32 @@
       "mssv": "24207086",
       "name": "Lê Thanh Danh",
       "class_name": "24DTV_DKD2",
-      "role": "Thiết kế giao diện App Designer, cài đặt các hàm giải thuật, kiểm thử và viết báo cáo",
-      "contribution": 100
+      "role": "Thiết kế khung App Designer, nhóm hàm Tìm nghiệm, quản lý GitHub và tổng hợp báo cáo",
+      "contribution": 25
+    },
+    {
+      "stt": 2,
+      "mssv": "24207074",
+      "name": "Trần Quốc Khánh",
+      "class_name": "24DTV_DKD2",
+      "role": "Cài đặt nhóm hàm Nội suy (Newton, Lagrange), đọc dữ liệu CSV và kiểm thử Thẻ 2",
+      "contribution": 25
+    },
+    {
+      "stt": 3,
+      "mssv": "24207067",
+      "name": "Lê Quốc Bảo",
+      "class_name": "24DTV_DKD2",
+      "role": "Cài đặt nhóm hàm Hồi quy (4 mô hình, tính R^2/RMSE) và vẽ biểu đồ so sánh Thẻ 3",
+      "contribution": 25
+    },
+    {
+      "stt": 4,
+      "mssv": "24207087",
+      "name": "Đỗ Hoàng Đạt",
+      "class_name": "24DTV_DKD2",
+      "role": "Cài đặt nhóm hàm Đạo hàm số học và Tích phân (Hình thang, Simpson 1/3, 3/8) cho Thẻ 4–5",
+      "contribution": 25
     }
   ]
 }

@@ -142,19 +142,23 @@
       v(0.35cm)
       line(length: 55%, stroke: 0.6pt + black)
 
-      v(1.2cm)
+      v(0.9cm)
       align(left)[
-        #box(inset: (left: 0.6cm))[
-          #set text(size: 12pt)
+        #box(inset: (left: 0.45cm))[
+          #set text(size: 11.5pt)
           #grid(
-            columns: (4.4cm, 1fr),
-            row-gutter: 0.48em,
+            columns: (4.3cm, 1fr),
+            row-gutter: 0.42em,
             [*Giảng viên hướng dẫn:*], [#cfg.lecturer],
-            [*Sinh viên thực hiện:*], [#cfg.members.at(0).name],
-            [*MSSV:*], [#raw(cfg.members.at(0).mssv)],
             [*Lớp:*], [#raw(cfg.class_name)],
-            [*Mã bài nộp:*], [#raw("CK_" + cfg.group_name)],
-            [*Kho mã nguồn:*], [#text(size: 10.5pt)[#link(cfg.repo_url)[#raw(cfg.repo_url)]]],
+            [*Nhóm thực hiện:*], [#raw(cfg.group_name)],
+            [*Thành viên:*], [
+              #for (i, m) in cfg.members.enumerate() {
+                [#(i + 1). #m.name – MSSV: #raw(m.mssv)]
+                if i < cfg.members.len() - 1 { linebreak() }
+              }
+            ],
+            [*Kho mã nguồn:*], [#text(size: 10pt)[#link(cfg.repo_url)[#raw(cfg.repo_url)]]],
           )
         ]
       ]
@@ -371,7 +375,7 @@ Sáu thẻ giao diện sau khi chạy trên MATLAB R2026a (chế độ Light The
 
 #figure(
   image("/screenshots/tab6_gioithieu.png", width: 95%),
-  caption: [Thẻ 6 (Giới Thiệu Nhóm): Thông tin học phần, logo HCMUS và bảng phân công đọc từ `group_config.json`.],
+  caption: [Thẻ 6 (Giới Thiệu Nhóm): Thông tin học phần, logo HCMUS và bảng phân công 4 thành viên đọc từ `group_config.json`.],
 ) <fig-tab6>
 
 == Kiểm thử tự động và đối chiếu giá trị giải tích
@@ -437,7 +441,7 @@ Việc quản lý phiên bản được thực hiện với ba điểm chính:
 = Phân công thực hiện và đánh giá
 
 == Phân công nhiệm vụ và tỷ lệ đóng góp
-Đồ án được thực hiện theo hình thức cá nhân; thông tin thành viên và tỷ lệ đóng góp đọc từ `group_config.json` (dùng chung với Thẻ 6 của ứng dụng) được liệt kê tại @tbl-team.
+Nhóm gồm 4 sinh viên lớp `24DTV_DKD2` phân chia công việc theo từng nhóm bài toán; bảng phân công đọc từ `group_config.json` (dùng chung với Thẻ 6 của ứng dụng) được liệt kê tại @tbl-team.
 
 #figure(
   plain-table(
@@ -455,7 +459,7 @@ Việc quản lý phiên bản được thực hiện với ba điểm chính:
     table.cell(colspan: 5, align: right)[*Tổng tỷ lệ đóng góp*],
     [*#cfg.members.map(m => m.contribution).sum()%*],
   ),
-  caption: [Bảng phân công nhiệm vụ và tỷ lệ đóng góp.],
+  caption: [Bảng phân công nhiệm vụ và tỷ lệ đóng góp của nhóm.],
 ) <tbl-team>
 
 == Tự đánh giá theo tiêu chí
@@ -466,7 +470,7 @@ Kết quả tự đánh giá mức độ hoàn thành cho phần báo cáo (tr�
     columns: (auto, 2.25fr, 1.85fr, auto, auto),
     align: (center, left, left, right, right),
     table.header([*TT*], [*Hạng mục báo cáo*], [*Vị trí trình bày*], [*Tối đa*], [*Tự đánh giá*]),
-    [1], [Trang bìa, giới thiệu đề tài, thông tin tác giả], [Trang bìa, Chương 1 và @tbl-team], [1.0], [1.0],
+    [1], [Trang bìa, giới thiệu đề tài, danh sách thành viên], [Trang bìa, Chương 1 và @tbl-team], [1.0], [1.0],
     [2], [Minh họa thuật toán cho từng phương pháp], [Chương 2 (công thức và bước xử lý)], [2.5], [2.5],
     [3], [Mô tả kiến trúc và hoạt động của ứng dụng], [Chương 3 (phân tầng, parser, 6 thẻ UI)], [1.5], [1.5],
     [4], [Minh họa kết quả và ca kiểm thử từng phương pháp], [Chương 4 (@fig-tab1 – @fig-tab6, @tbl-verify)], [2.0], [2.0],

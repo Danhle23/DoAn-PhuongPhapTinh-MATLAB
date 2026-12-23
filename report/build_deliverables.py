@@ -78,8 +78,10 @@ def main() -> int:
     if not ten_nhom:
         raise ValueError("group_name in group_config.json must be non-empty")
 
-    # 1. Compile Typst report -> dist/CK_<TenNhom>.pdf
+    # 1. Clean old dist artifacts and compile Typst report -> dist/CK_<TenNhom>.pdf
     DIST_DIR.mkdir(parents=True, exist_ok=True)
+    for old in list(DIST_DIR.glob("CK_*.pdf")) + list(DIST_DIR.glob("CK_*.zip")):
+        old.unlink()
     pdf_path = DIST_DIR / f"CK_{ten_nhom}.pdf"
     zip_path = DIST_DIR / f"CK_{ten_nhom}.zip"
 
@@ -96,9 +98,10 @@ def main() -> int:
         match = FORBIDDEN_PDF_RE.search(txt)
         if match:
             raise RuntimeError(f"Unexpected token found in compiled PDF: {match.group(0)!r}")
-        if "Lê Thanh Danh" not in txt or "24207086" not in txt:
-            raise RuntimeError("Expected student identity missing from searchable PDF text")
-        print("[CHECK] PDF text is searchable and clean.")
+        for m in cfg["members"]:
+            if m["name"] not in txt or m["mssv"] not in txt:
+                raise RuntimeError(f"Expected member missing from PDF text: {m['name']} ({m['mssv']})")
+        print(f"[CHECK] PDF text is searchable and clean (verified {len(cfg['members'])} members).")
 
     # 3. Package submission ZIP -> dist/CK_<TenNhom>.zip
     build_zip(ten_nhom, zip_path)

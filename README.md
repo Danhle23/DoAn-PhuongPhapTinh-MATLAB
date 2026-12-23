@@ -2,9 +2,14 @@
 
 Ứng dụng giải các bài toán **Phương pháp tính** kết hợp trực quan hóa đồ thị trên **MATLAB App Designer (`matlab.apps.AppBase`)**, thực hiện cho học phần **Thực hành phương pháp tính - 24DTV_DKD2** tại Khoa Điện tử - Viễn thông, Trường Đại học Khoa học Tự nhiên, ĐHQG-TP.HCM.
 
-- **Sinh viên thực hiện:** Lê Thanh Danh (MSSV: `24207086`, Lớp: `24DTV_DKD2`)
 - **Giảng viên hướng dẫn:** Huỳnh Quốc Thịnh
-- **Mã nhóm nộp bài:** `24207086_LeThanhDanh`
+- **Lớp học phần:** `ETC10021_2627_HK1_24DTV_DKD2` (Lớp `24DTV_DKD2`)
+- **Mã nhóm nộp bài:** `DanhKhanhBaoDat`
+- **Thành viên nhóm:**
+  1. Lê Thanh Danh (`24207086`)
+  2. Trần Quốc Khánh (`24207074`)
+  3. Lê Quốc Bảo (`24207067`)
+  4. Đỗ Hoàng Đạt (`24207087`)
 
 ## Giao diện ứng dụng (MATLAB R2026a)
 

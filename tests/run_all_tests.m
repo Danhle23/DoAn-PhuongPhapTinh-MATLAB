@@ -96,7 +96,7 @@ function run_all_tests()
     ser.Metadata.Summary = 'Ứng dụng Phương pháp tính trên MATLAB App Designer';
     ser.Metadata.Description = 'Ứng dụng giải bài toán Phương pháp tính trên MATLAB App Designer.';
     if isprop(ser.Metadata, 'Author') || isfield(ser.Metadata, 'Author')
-        ser.Metadata.Author = 'Lê Thanh Danh';
+        ser.Metadata.Author = 'Lê Thanh Danh, Trần Quốc Khánh, Lê Quốc Bảo, Đỗ Hoàng Đạt';
     end
     ser.Metadata.MinimumSupportedMATLABRelease = 'R2020b';
     ser.ScreenshotPath = fullfile(shotDir, 'tab1_nghiem.png');
@@ -127,6 +127,8 @@ function run_all_tests()
 
     dApp.onTeamValidatePushed();
     drawnow;
+    assert(height(dApp.TeamMemberTable.Data) == 4 && abs(sum(double(dApp.TeamMemberTable.Data{:, 5})) - 100) < 1e-6, ...
+        'Bang thanh vien tren Tab 6 phai co du 4 thanh vien voi tong ty le = 100%%.');
     assert(~isempty(dApp.TeamTotalLabel.Text), ...
         'Callback onTeamValidatePushed tren AppPhuongPhapTinh_Designer khong cap nhat nhan.');
 
