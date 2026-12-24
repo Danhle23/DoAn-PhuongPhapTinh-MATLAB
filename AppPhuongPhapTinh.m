@@ -212,10 +212,10 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 if numel(resList) == 1
                     app.RootSummaryArea.Value = giai_thich_tung_buoc('root', res);
                 else
-                    lines = {'=== SO SÁNH TỐC ĐỘ HỘI TỤ 4 PHƯƠNG PHÁP ==='};
+                    lines = {'So sánh 4 phương pháp:'};
                     for idx = 1:numel(resList)
                         rk = resList{idx};
-                        lines{end+1} = sprintf('%d) %-26s: x* = %.9f | %2d bước | sai số = %.2e', ...
+                        lines{end+1} = sprintf('%d. %s: x* = %.9f (%d bước, sai số %.2e)', ...
                             idx, rk.method, rk.root, rk.iter, rk.err); %#ok<AGROW>
                     end
                     lines = [lines, {''}, giai_thich_tung_buoc('root', res)];
@@ -495,10 +495,10 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 if numel(allModels) == 1
                     app.RegSummaryArea.Value = giai_thich_tung_buoc('reg', res);
                 else
-                    lines = {sprintf('=== SO SÁNH MÔ HÌNH -> TỐT NHẤT: %s (R^2 = %.5f) ===', res.method, res.r2)};
+                    lines = {sprintf('So sánh mô hình (R^2 lớn nhất: %s, R^2 = %.5f):', res.method, res.r2)};
                     for idx = 1:numel(allModels)
                         mk = allModels{idx};
-                        lines{end+1} = sprintf('%d) %-36s | %s | R^2=%.5f', idx, mk.method, mk.eq_str, mk.r2); %#ok<AGROW>
+                        lines{end+1} = sprintf('%d. %s: %s (R^2 = %.5f)', idx, mk.method, mk.eq_str, mk.r2); %#ok<AGROW>
                     end
                     lines = [lines, {''}, giai_thich_tung_buoc('reg', res)];
                     app.RegSummaryArea.Value = lines;
@@ -793,13 +793,13 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
 
                 lines = {};
                 if numel(resAll) > 1
-                    lines{end+1} = '=== BẢNG ĐỐI CHIẾU CÁC PHƯƠNG PHÁP TÍCH PHÂN ===';
+                    lines{end+1} = 'So sánh các phương pháp tích phân:';
                     for k = 1:numel(resAll)
                         rk = resAll{k};
                         if isnan(rk.I_exact)
-                            lines{end+1} = sprintf('- %-26s (N=%d): I = %.10g', rk.method, rk.N, rk.I); %#ok<AGROW>
+                            lines{end+1} = sprintf('- %s (N = %d): I = %.10g', rk.method, rk.N, rk.I); %#ok<AGROW>
                         else
-                            lines{end+1} = sprintf('- %-26s: I = %.9f | Sai số = %.2e', rk.method, rk.I, rk.abs_err); %#ok<AGROW>
+                            lines{end+1} = sprintf('- %s: I = %.9f (sai số %.2e)', rk.method, rk.I, rk.abs_err); %#ok<AGROW>
                         end
                     end
                     lines{end+1} = '';
@@ -960,25 +960,25 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             app.RootGrid.RowSpacing = 8;
 
             app.HeaderPanel = uipanel(app.RootGrid);
-            app.HeaderPanel.BackgroundColor = [0.12 0.16 0.23];
-            app.HeaderPanel.BorderType = 'none';
+            app.HeaderPanel.BackgroundColor = [0.95 0.96 0.97];
+            app.HeaderPanel.BorderType = 'line';
             hdrGrid = uigridlayout(app.HeaderPanel, [2, 1]);
             hdrGrid.RowHeight = {'1x', '1x'};
             hdrGrid.ColumnWidth = {'1x'};
-            hdrGrid.Padding = [16 6 16 6];
+            hdrGrid.Padding = [14 6 14 6];
             hdrGrid.RowSpacing = 2;
-            hdrGrid.BackgroundColor = [0.12 0.16 0.23];
+            hdrGrid.BackgroundColor = [0.95 0.96 0.97];
 
             app.HeaderTitleLabel = uilabel(hdrGrid);
-            app.HeaderTitleLabel.Text = 'PHẦN MỀM GIẢI BÀI TOÁN PHƯƠNG PHÁP TÍNH';
-            app.HeaderTitleLabel.FontSize = 16;
+            app.HeaderTitleLabel.Text = 'Ứng dụng giải bài toán Phương pháp tính (MATLAB)';
+            app.HeaderTitleLabel.FontSize = 15;
             app.HeaderTitleLabel.FontWeight = 'bold';
-            app.HeaderTitleLabel.FontColor = [1 1 1];
+            app.HeaderTitleLabel.FontColor = [0.10 0.14 0.20];
 
             app.HeaderStatusLabel = uilabel(hdrGrid);
             app.HeaderStatusLabel.Text = 'Thực hành Phương pháp tính - Khoa Điện tử - Viễn thông, ĐH KHTN TP.HCM';
-            app.HeaderStatusLabel.FontSize = 12;
-            app.HeaderStatusLabel.FontColor = [0.78 0.88 1.0];
+            app.HeaderStatusLabel.FontSize = 11.5;
+            app.HeaderStatusLabel.FontColor = [0.30 0.36 0.44];
 
             app.TabGroup = uitabgroup(app.RootGrid);
 
@@ -998,7 +998,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             g.ColumnWidth = {405, '1x'};
             g.Padding = [10 10 10 10];
 
-            leftPanel = uipanel(g, 'Title', 'Thông số Bài toán Tìm Nghiệm f(x) = 0', 'FontWeight', 'bold');
+            leftPanel = uipanel(g, 'Title', 'Thông số tìm nghiệm f(x) = 0', 'FontWeight', 'bold');
             lg = uigridlayout(leftPanel, [12, 2]);
             lg.ColumnWidth = {150, '1x'};
             lg.RowHeight = {30, 30, 30, 30, 30, 32, 38, 28, 28, 28, '1x', 32};
@@ -1039,8 +1039,8 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 'ItemsData', {'bisect', 'fixed', 'newton', 'secant', 'compare'}, ...
                 'Value', 'compare');
 
-            app.RootSolveBtn = uibutton(lg, 'push', 'Text', 'TÌM NGHIỆM & PHÂN TÍCH', ...
-                'BackgroundColor', [0.15 0.39 0.92], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
+            app.RootSolveBtn = uibutton(lg, 'push', 'Text', 'Tìm nghiệm', ...
+                'BackgroundColor', [0.00 0.45 0.74], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onRootSolvePushed, true));
             app.RootSolveBtn.Layout.Column = [1 2];
 
@@ -1056,7 +1056,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             app.RootSummaryArea = uitextarea(lg, 'Editable', 'off');
             app.RootSummaryArea.Layout.Column = [1 2];
 
-            app.RootExportBtn = uibutton(lg, 'push', 'Text', 'Xuất Đồ thị PNG (300 DPI) & Bảng CSV', ...
+            app.RootExportBtn = uibutton(lg, 'push', 'Text', 'Xuất đồ thị PNG và bảng CSV', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onRootExportPushed, true));
             app.RootExportBtn.Layout.Column = [1 2];
 
@@ -1079,7 +1079,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             g.ColumnWidth = {405, '1x'};
             g.Padding = [10 10 10 10];
 
-            leftPanel = uipanel(g, 'Title', 'Thông số Bài toán Nội Suy Đa Thức', 'FontWeight', 'bold');
+            leftPanel = uipanel(g, 'Title', 'Thông số nội suy đa thức', 'FontWeight', 'bold');
             lg = uigridlayout(leftPanel, [10, 2]);
             lg.ColumnWidth = {150, '1x'};
             lg.RowHeight = {30, 30, 30, 30, 32, 30, 38, '1x', 32, 26};
@@ -1114,8 +1114,8 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             uilabel(lg, 'Text', 'Giá trị cần nội suy x0:');
             app.InterpX0Edit = uieditfield(lg, 'numeric', 'Value', 2.5);
 
-            app.InterpSolveBtn = uibutton(lg, 'push', 'Text', 'TÌM ĐA THỨC & TÍNH NỘI SUY', ...
-                'BackgroundColor', [0.15 0.39 0.92], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
+            app.InterpSolveBtn = uibutton(lg, 'push', 'Text', 'Tính nội suy', ...
+                'BackgroundColor', [0.00 0.45 0.74], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onInterpSolvePushed, true));
             app.InterpSolveBtn.Layout.Column = [1 2];
 
@@ -1141,7 +1141,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             g.ColumnWidth = {410, '1x'};
             g.Padding = [10 10 10 10];
 
-            leftPanel = uipanel(g, 'Title', 'Thông số Bài toán Hồi Quy Bình Phương Cực Tiểu', 'FontWeight', 'bold');
+            leftPanel = uipanel(g, 'Title', 'Thông số hồi quy', 'FontWeight', 'bold');
             lg = uigridlayout(leftPanel, [11, 2]);
             lg.ColumnWidth = {150, '1x'};
             lg.RowHeight = {30, 30, 30, 30, 32, 30, 38, 30, 30, 30, '1x'};
@@ -1180,8 +1180,8 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             uilabel(lg, 'Text', 'Giá trị cần dự đoán x:');
             app.RegXPredEdit = uieditfield(lg, 'numeric', 'Value', 8);
 
-            app.RegSolveBtn = uibutton(lg, 'push', 'Text', 'TÌM PHƯƠNG TRÌNH HỒI QUY & DỰ ĐOÁN', ...
-                'BackgroundColor', [0.15 0.39 0.92], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
+            app.RegSolveBtn = uibutton(lg, 'push', 'Text', 'Tính hồi quy', ...
+                'BackgroundColor', [0.00 0.45 0.74], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onRegSolvePushed, true));
             app.RegSolveBtn.Layout.Column = [1 2];
 
@@ -1210,7 +1210,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             g.ColumnWidth = {410, '1x'};
             g.Padding = [10 10 10 10];
 
-            leftPanel = uipanel(g, 'Title', 'Thông số Tính Đạo Hàm Số Học f''(x0)', 'FontWeight', 'bold');
+            leftPanel = uipanel(g, 'Title', 'Thông số tính đạo hàm f''(x0)', 'FontWeight', 'bold');
             lg = uigridlayout(leftPanel, [12, 2]);
             lg.ColumnWidth = {155, '1x'};
             lg.RowHeight = {30, 30, 28, 28, 28, 28, 30, 30, 30, 38, 30, '1x'};
@@ -1261,8 +1261,8 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             uilabel(lg, 'Text', 'Giá trị cần tính x0:');
             app.DiffX0Edit = uieditfield(lg, 'numeric', 'Value', 1.0);
 
-            app.DiffSolveBtn = uibutton(lg, 'push', 'Text', 'TÍNH ĐẠO HÀM & VẼ TIẾP TUYẾN', ...
-                'BackgroundColor', [0.15 0.39 0.92], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
+            app.DiffSolveBtn = uibutton(lg, 'push', 'Text', 'Tính đạo hàm', ...
+                'BackgroundColor', [0.00 0.45 0.74], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onDiffSolvePushed, true));
             app.DiffSolveBtn.Layout.Column = [1 2];
 
@@ -1286,7 +1286,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             g.ColumnWidth = {410, '1x'};
             g.Padding = [10 10 10 10];
 
-            leftPanel = uipanel(g, 'Title', 'Thông số Tính Tích Phân Xác Định', 'FontWeight', 'bold');
+            leftPanel = uipanel(g, 'Title', 'Thông số tính tích phân', 'FontWeight', 'bold');
             lg = uigridlayout(leftPanel, [11, 2]);
             lg.ColumnWidth = {155, '1x'};
             lg.RowHeight = {30, 30, 28, 28, 28, 30, 28, 30, 38, 30, '1x'};
@@ -1334,8 +1334,8 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 'ItemsData', {'trapz', 'simp13', 'simp38', 'compare'}, ...
                 'Value', 'compare');
 
-            app.IntSolveBtn = uibutton(lg, 'push', 'Text', 'TÍNH TÍCH PHÂN & MINH HỌA DIỆN TÍCH', ...
-                'BackgroundColor', [0.15 0.39 0.92], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
+            app.IntSolveBtn = uibutton(lg, 'push', 'Text', 'Tính tích phân', ...
+                'BackgroundColor', [0.00 0.45 0.74], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onIntSolvePushed, true));
             app.IntSolveBtn.Layout.Column = [1 2];
 
@@ -1361,7 +1361,7 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             g.Padding = [14 14 14 14];
             g.RowSpacing = 10;
 
-            infoPanel = uipanel(g, 'Title', 'Thông tin Học phần & Đề tài Đồ án', 'FontWeight', 'bold');
+            infoPanel = uipanel(g, 'Title', 'Thông tin học phần và đề tài', 'FontWeight', 'bold');
             ig = uigridlayout(infoPanel, [1, 2]);
             ig.ColumnWidth = {140, '1x'};
             ig.Padding = [10 8 10 8];
@@ -1375,15 +1375,13 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
             end
 
             app.TeamInfoArea = uitextarea(ig, 'Editable', 'off', 'Value', { ...
-                'ĐỀ TÀI: PHẦN MỀM GIẢI BÀI TOÁN PHƯƠNG PHÁP TÍNH TRÊN MATLAB APP DESIGNER'; ...
-                sprintf('Đơn vị: %s - %s', cfg.faculty, cfg.university); ...
+                'Đề tài: Xây dựng ứng dụng giải các bài toán Phương pháp tính trên MATLAB App Designer'; ...
+                sprintf('Đơn vị: %s, %s', cfg.faculty, cfg.university); ...
                 sprintf('Học phần: %s (%s) | Lớp: %s | Năm học: %s', cfg.course_name, cfg.course_code, cfg.class_name, cfg.academic_year); ...
                 sprintf('Giảng viên hướng dẫn: %s | Nhóm thực hiện: %s', cfg.lecturer, cfg.group_name); ...
-                sprintf('Kho mã nguồn: %s', cfg.repo_url); ...
-                ''; ...
-                'Chức năng chính: Tìm nghiệm f(x) = 0, Nội suy Newton/Lagrange, Hồi quy bình phương cực tiểu, Đạo hàm số học, Tích phân xác định và Xuất đồ thị PNG / bảng CSV.'});
+                sprintf('Kho mã nguồn: %s', cfg.repo_url)});
 
-            tblPanel = uipanel(g, 'Title', 'Thông tin Sinh viên Thực hiện & Phân công Nhiệm vụ (Chỉnh sửa trực tiếp trong bảng)', 'FontWeight', 'bold');
+            tblPanel = uipanel(g, 'Title', 'Danh sách thành viên và phân công nhiệm vụ', 'FontWeight', 'bold');
             tg = uigridlayout(tblPanel, [1, 1]);
 
             rawMembers = cfg.members;
@@ -1432,11 +1430,11 @@ classdef AppPhuongPhapTinh < matlab.apps.AppBase
                 'Text', sprintf('Tổng tỷ lệ đóng góp: %.1f%% (Hợp lệ 100%%)', totalPct), ...
                 'FontWeight', 'bold', 'FontSize', 13, 'FontColor', [0.04 0.52 0.32]);
 
-            app.TeamValidateBtn = uibutton(footerGrid, 'push', 'Text', 'Kiểm tra Tổng = 100%', ...
-                'BackgroundColor', [0.05 0.62 0.43], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
+            app.TeamValidateBtn = uibutton(footerGrid, 'push', 'Text', 'Kiểm tra tổng = 100%', ...
+                'BackgroundColor', [0.00 0.45 0.74], 'FontColor', [1 1 1], 'FontWeight', 'bold', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onTeamValidatePushed, true));
 
-            app.TeamExportReportBtn = uibutton(footerGrid, 'push', 'Text', 'Xuất Bảng Phân Công CSV', ...
+            app.TeamExportReportBtn = uibutton(footerGrid, 'push', 'Text', 'Xuất bảng phân công CSV', ...
                 'ButtonPushedFcn', createCallbackFcn(app, @onTeamExportReportPushed, true));
         end
     end
